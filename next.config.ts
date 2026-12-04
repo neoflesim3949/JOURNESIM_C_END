@@ -20,6 +20,14 @@ const nextConfig: NextConfig = {
       { source: '/:path((?!gsma).*)', has: [RSP_HOST], destination: 'https://www.flesim.com', permanent: false },
     ]
   },
+  async rewrites() {
+    // 遊戲中心（靜態頁放 public/game）：/game 這個漂亮網址改寫到 index.html
+    // （不用帶結尾斜線的轉址，否則會與 Next trailingSlash 正規化互打成迴圈）
+    // index.html 內兩處指向子頁的引用已改為絕對 /game/ 路徑，故在 /game 下相對解析正確
+    return [
+      { source: '/game', destination: '/game/index.html' },
+    ]
+  },
   async headers() {
     return [
       {

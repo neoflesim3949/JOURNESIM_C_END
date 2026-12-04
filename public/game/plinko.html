@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幸運彈珠台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+.pb{width:min(100%,540px);padding:14px;border-radius:26px;background:var(--metal);box-shadow:var(--thick);position:relative;margin-bottom:calc(var(--u,1px)*190)}
+.lw{position:relative}
+.rod{position:absolute;top:0;bottom:calc(-14px - var(--u,1px)*62);left:calc(var(--u,1px)*381);width:calc(var(--u,1px)*12);border-radius:0 0 6px 6px;background:linear-gradient(90deg,#2E9AAB,#fff 40%,#2E9AAB)}
+#ext{position:absolute;top:100%;right:14px;width:calc(var(--u,1px)*140);z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ext.snap{transition:transform .14s cubic-bezier(.2,1.9,.4,1)}
+#bd{display:block;width:100%;border-radius:14px;user-select:none;-webkit-user-select:none}
+.lab{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;padding-top:6px;width:83.33%}
+.lab div{font:700 13px/1.2 "Noto Sans TC",sans-serif;color:#0A3F57;text-align:center;padding:5px 1px;border-radius:6px;overflow-wrap:anywhere}
+.lab .w{background:#0E7490;color:#fff;box-shadow:0 3px 0 #0B4F6C}
+.slot{fill:transparent}.slot.w{fill:#FFD23F;opacity:.6}
+#tip .fng{animation:pdn 1.3s ease-in-out infinite}@keyframes pdn{50%{transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){#tip .fng{animation:none}}
+#plg{cursor:grab}#plg:active{cursor:grabbing}#plg.snap{transition:transform .14s cubic-bezier(.2,1.9,.4,1)}
+@media(prefers-reduced-motion:reduce){#plg.snap{transition:none}}
+.lab{align-items:stretch}
+.lab div{display:flex;align-items:center;justify-content:center;padding:7px 0;min-height:9.2em;font-size:14px;line-height:1.15}
+.lab div span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;white-space:nowrap}
+.lab .tc{font-weight:900;-webkit-text-combine:horizontal;text-combine-upright:all}
+</style>
+<style>.b1,.pri{background:#F2545B!important;color:#fff!important;box-shadow:0 6px 0 #D63A42,0 10px 20px rgba(242,84,91,.3)!important}
+.b1:active,.pri:active{box-shadow:0 3px 0 #D63A42!important}.b2,.sec{border-color:#E4D9C3!important}
+.nog{width:100%;max-width:520px;margin:22px auto 26px;padding:0 16px;text-align:center;font:400 12px/1.7 "Noto Sans TC",sans-serif;color:#4A5B66}</style>
+</head>
+<body>
+<script>
+window.HUB=(function(){var emb=parent!==window,left=null;
+ if(emb){document.documentElement.classList.add('emb');addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.t==='fl-left')left=e.data.n});parent.postMessage({t:'fl-hello'},'*')}
+ return{can:function(){if(!emb)return true;if(left===null)return false;if(left<=0){parent.postMessage({t:'fl-empty'},'*');return false}left--;parent.postMessage({t:'fl-start'},'*');return true},
+  done:function(p,l){if(emb)parent.postMessage({t:'fl-result',prize:String(p),lose:!!l},'*')}}})();
+</script>
+<style>.emb header,.emb details,.emb #ten{display:none!important}.emb body{background:#FFF6E5!important}.emb .band{padding-top:12px}.emb .stage{margin-top:44px}</style>
+<header class="band"><p class="brand">FLY. FLEXIBLE. FLESIM.</p><h1>幸運彈珠台</h1><p class="sub">把右下角的紅色拉把往下拉再放開，珠子會彈上去、繞過頂端，再沿著釘子落下，掉進哪一格就是哪個獎。</p></header>
+<main class="band">
+<div class="pb" id="pb"><svg id="bd" viewBox="0 0 420 400" role="img" aria-label="彈珠台"></svg><div class="lw"><div class="lab" id="lab"></div><i class="rod"></i></div><svg id="ext" viewBox="0 0 140 124" role="img" aria-label="拉把：往下拉再放開"><defs><radialGradient id="kn2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFB3B6"/><stop offset=".5" stop-color="#F2545B"/><stop offset="1" stop-color="#B02A32"/></radialGradient><linearGradient id="dv2" x1="0" x2="1"><stop offset="0" stop-color="#2E9AAB"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#2E9AAB"/></linearGradient></defs><rect x="101" y="0" width="12" height="44" fill="url(#dv2)"/><circle cx="109" cy="47" r="26" fill="#000" opacity=".25"/><circle cx="107" cy="42" r="26" fill="url(#kn2)" stroke="#B02A32" stroke-width="1.5"/><ellipse cx="98" cy="32" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 98 32)"/><g id="tip"><g class="fng"><path transform="translate(76 28) rotate(90) scale(.7)" d="M18 4c3 0 5 2 5 5v17l12 3c4 1 7 4 7 9v6c0 8-6 14-14 14h-4c-5 0-9-2-12-7L5 39c-2-3-1-6 1-8s5-1 7 1V9c0-3 2-5 5-5z" fill="#fff" stroke="#10232E" stroke-width="3" stroke-linejoin="round"/></g><rect x="14" y="72" width="68" height="29" rx="14.5" fill="#F2545B"/><text x="48" y="92" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="16" fill="#fff">往下拉</text></g></svg></div>
+<button class="b1" id="go" style="min-width:160px;font-size:18px;min-height:50px">自動發射</button>
+<div class="result" id="result" aria-live="polite"><p>拉下拉把，放開發射</p></div>
+
+<div class="hist" id="hist"></div>
+<details id="set"></details>
+</main>
+<script src="common.js"></script>
+<script>
+{
+const R=10,S=11,HC=(S-1)/2,DX=350/S,X0=175,Y0=74,DY=24,LX=387,REST=330,MAXP=52,bd=G.$('bd');
+G.histKey='pl-hist';
+const P=G.prizes({key:'pl-items10',fixed:true,onChange:()=>labels(),
+ def:[{n:'沖繩雙人來回機票',w:1},{n:'日本500元折抵',w:20},{n:'100 元折抵',w:1000},{n:'30 元折抵',w:10000},{n:'再試一次',w:55000},{n:'再接再厲',w:698626},{n:'5 元折抵',w:200000},{n:'10 元折抵',w:30000},{n:'50 元折抵',w:5000},{n:'150 元抵用券',w:350},{n:'龍騰貴賓室',w:3}],
+ note:'十一列由左到右對應底部十一格。落點先依「權重」抽出，珠子再沿著對應的路徑彈下來，所以機率完全照這裡的設定，拉把拉多深不影響結果。設定會保存在這台裝置的瀏覽器。'});
+function labels(win){G.$('lab').innerHTML=P.items.map((it,i)=>`<div class="${i===win?'w':''}"><span>${G.esc(it.n).replace(/\s+/g,'').replace(/\d+/g,d=>'<b class="tc">'+d+'</b>')}</span></div>`).join('')}
+{let h='<defs><radialGradient id="pg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#D6F5F8"/><stop offset="1" stop-color="#2E9AAB"/></radialGradient><radialGradient id="bg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#FFD23F"/><stop offset="1" stop-color="#c98a00"/></radialGradient><radialGradient id="kn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFB3B6"/><stop offset=".5" stop-color="#F2545B"/><stop offset="1" stop-color="#B02A32"/></radialGradient><linearGradient id="dv" x1="0" x2="1"><stop offset="0" stop-color="#2E9AAB"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#2E9AAB"/></linearGradient><radialGradient id="fld" cx=".45" cy=".3" r=".9"><stop offset="0" stop-color="#0E7490"/><stop offset="1" stop-color="#0A3F57"/></radialGradient><linearGradient id="bs" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#19A9BC"/><stop offset=".5" stop-color="#0E7490"/><stop offset="1" stop-color="#0B4F6C"/></linearGradient></defs>';
+ h+='<rect width="420" height="400" rx="12" fill="url(#fld)"/><rect x="355" y="60" width="65" height="340" fill="#062F41" opacity=".5"/>';
+ h+='<path d="M417 400V62Q417 5 360 5H44Q4 5 4 46" fill="none" stroke="url(#dv)" stroke-width="5" stroke-linecap="round"/><path d="M352 400V86" stroke="url(#dv)" stroke-width="6" stroke-linecap="round"/>';
+ h+='<linearGradient id="lpg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#D6F5F8"/><stop offset="1" stop-color="#7FDCE4"/></linearGradient><mask id="lgm" maskUnits="userSpaceOnUse" x="158" y="20" width="104" height="24"><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAA8CAYAAADc3IdaAAASLklEQVR42u2de7BddXXHP3ufc/MACTFqFYMBsT4qLRAFa0UZaBGpibYq1j4oPhIdxsFRQWeAkJYQLTgdrFUoVbFY8DEpDVJHpGiCMhXlEUMjoo74IEFHkISkRCK595y9+sdv/WSxPfucsx9nn9dvzey5uTn77vN7fvf6rcd3RSJyFfC3QATEjKYk+vMa4C3aTtErSJAgUyKRiIzLpk8UqK4E3h5AK0iQ6ZN4jDZ8DLSA1cBVCmCRXkGCBJkSwBqnDd8E5vRY+KkAWkGCTJc0x7DNMwpab9PfVxnbWzgeBgkSACuAVpAgQQJgBdAKEiTIVABWAK0gQQJgBdAKEiRIAKwAWkGCBAmAFUArSBCmJg6LCQWtKwlxWkGCTBxgJRMKWqsCaAUJMnmAFUArSJByEoX1VR9g3WHy9CYdtAiLKkgF4NTA2X8b+rvwxET8uMM9QSoCrBXAbTq4kwxalwXAClJyrzQUlNq6V9r6e6RrbYbHmUXS9zQCeFVDLwPwZOArwLE6yIP0HtbtsROzYA4BHih4DPZv1mTAffBHi3ZJDSAxG609Qp7SRorjbFBjWGW/G2Y+DgJeCrwMeCGwDDgYmKff9Wvg/4DtwN3At4CtwK94one+yjlpmHXuGViSCubHO+XaQ9Jif2sNRyLiJ2MJ8N/AcQMErWSInskvAW9QjSsvcEZD2PBFvrPb30QjAFrDsJeW6bd/eSTAEcBZwBuBQ3M+535gE/B54GYDAFW8ALP6V2Sss/6mznnruoa9hjVo0PKdvRjYACwywFGHtIFt2qeoIFgdCLwHeCUwfwBGVv+G3KML+2rzfMnRzqcBZwOv0H5/FfiIvuGHCVp+0b8GF3byjAGNITrPtwGXAr8oAf7+mecAf6fr1q/nJAVqneaSDsfAbThqpGt0rqmgfWcAfwksBn4IfFS1ujxA4+89Hngn8Gxgp7bz2pSWOWiwWgi8FzhFMeh/dC53IiL+aujPJSJyhziZk2okEZG2iDwsIieZ7xz1K9JrkYh8S+qVy7UNcY52LhWRH3Z41h0istjcV/c4+j6cU/MY/kREDtM+xznnPdY9cY153pyu5bzSFpGW/vSyQ0TOFZEF5juLjOllHb7vMRE5JbWvu13+ntNSbfSyTj9vDniNxCLyJBG5tUMb7hGRpVGKIXmQmpYY9foNwPWqqbRqpFiWApkALWA9cAGwv4bsAP92nlFtblMfbzf/+aeBN2s7Z/Q5LR3nS4DzhuBc8W/u5wE/MPaVQRuffb83qPaRR0NIj+ecjltU4Tr0tqJbgVcDe3No0759fwxsNvPpvf3zgB1qY9vX47m+T4uBe4GnaH+tDakJvE737KA0Lb8uP6/zNWvGqK192hh3ODo1gIeBU4E7K1zgkVmo/6FHg/3GoDboSwoeJdEFlRg39SCvphmrFX14Nr2Bfj7wJ/p3M8arNaP/96dDMqD6NXay6Vcd4zhPv+tE4Ena7ygHGKw2YDXT5W/FgHA/NQast3G/HsHWpECs3+PgSvN9TX227/cy4PeNIb4XTfpLFKzaZv00zQvnSuBZA7JDe4x5l4LVnPYjPZevis0ANjJAa0uFoOUHpwlsVNCaM+7gURO/GOYPiU46z7gs1Int1E6/kCOj6dYtBw7JcTGTYxw9oC5Re2vSBUTaBgQjM+5R6nPp0TZv14sLvEwW9QDSBTnAb1EX470omF09AGr1hmLLS4EP6xg0M9pxYGxiRtqpwfag9aqaQGuUE7GF/o5xVVx+PmI9LvR7TJAxqHoU1TSGomsqAr4D7O6z4IrXfN4CPLWLNpGYl3yi++TnuJCZR8yzGkYDTroAxvyCLxOp0Dva7bs9qJwIrNN/NyrEgiV6FGz2cMREsTZig6pjkhrkOkGrNcbsEVGFV6wL+Os6NpOSOhXVOIaRapSzarfrN2DYazhv6rKB/RHry8Bf6bHrd9VG9zz99zG4YOVrdf80zDzao6P3Wt9j9tuovng8aK1V00NZ0IrMmFwFHG5e1F3Pjv+p6t5f4FzNa0xgWxq0bqK64NLY2DM2Aq/HxUqNW8S9DxaUip61W42bF+iGi6aEHme/0YqqeNY24O9x4Q39HLf8ejwUOCqjsLDXuNYA/5DxnL3AQ/r9/6Z76vXAO4CjU/fO07ZeOAbzHBlF42rty64SL1QPgOcCr+0XU5rAAXqzAOfrzwuGAFrXjRlo+TfwHuDl+rPsohNclPS+EQr2pAZvXlPX3Gd0E7dKbqz9uBiiPEGPHih/T20/6eOg/32bglXD2Lyky+Z+APgX4BM47/jZCoiizzqX/DFTDDGWrg08U7Wi16S8iXnB6iQdy761taYBDK+irtHPAmj1b5vZwRNTL6pQv5MpIx7cqZu76mN6kvPI+qyMrAz/+03m2a0uL54klWbSUtPLBuAw/Wz7GNI8+b6sxAXUXppzr/q+Ph34bF4jvr3RDuwa4AMG+eq0aV2ngzFONq35ZvziEpfNI5w2ltQZ4zmLKxjHovl0T+7x+X0FtOaWWR8eqLaPMSedD/24BPjDHBqS1Tw/g8vtzRUmEWckHfYDWqcC3w6g9VuxOGUuYXrpnKXicRwUC2+jj9imrP61Uzx0jKlDxb9Ymwo8i/ock4YJxD65iOE+7pIp3Qu0dqmmFUAryCTJL3uszdW4mLdZE1gZFTAjJBNAt9PCeUWv6ENT8piyQs1NhbyMcQ96h2GD1kbtYACtIHXF2n0/RbOSXpdH49LWXqDrMjHrtTGkAGOGWMSmBfw18PYu+9Qb65fh0p2k6DjFfXDSDBO0ZlTTCqAVhBqcJ+ACTbdnHNe8vekEXe9X4CK0Y0PWZ3MFmxNU6CXLXOHtWf8MHKnjEHc4PjaAz9E9IFfKntfToLU+gBaDMmI2AmaUXi9lEpS9lvSYagFRD26oA4AzcQR924CP4biynms2cctsznFnG82KQPf/v1ABaUHqXj8W/4jLm8w6CvpMiNmyZb4saF0QQKvrcUJK8HW1J7DsWp1jmJh4QkrMQ4Tjk3qgS4xRbLx/4KLdz8Il9X8PF7n+7zieqsNMupWMIXD5/m/CxRp2cmp4DfMo4J8MJngceCOO3ypr73qt7COKH5nOiGZOylIPWuBC9NNxWrtMnNaLK47TmjFxWjeMQJyWpeX4BsVZENo40rXLcERlk1jFqB9K3nW49LAi6Sk+Q2AjLkgzKQh+Yrzgq3SdJRlHmMis7cRoCE3g+XqdgQsCvhWXK3e9tpOaCPGqZAm+ERfhfnXGvvb78UxcWtkGHY/n8ngRmDhj/TdxGQnvxzHEdJkhkUdzEvF5Ur/1htQrShGBPUVEtlRMAtjW798vIitqIBSz192mDYOSRAnU+iVdI0X8drCIPGieJak2f8/cWyeJn5+j91W8HrLkOh2/uESb/fifmSLvy0NWOaekfVbuF5ELlSTTf09UYkw/mdE2P+cn9LGemoa8Tzq02T/7Yr3vhoz7/Pe2RWSPiCzT+7f2cf8uETlc7/9ut70WFySHD8fDzm7qopfPobscF9OSTGF1lbLxV221f7wOx6mUlLAL+nX8r7gc24dNVki7D5aE2HgNxZxCDsXlN94FnG40rHGZ6wh4K/CzjJOA36MHq1Z1BbDcjGeW9vZWXEBuz+IrcYmKFh60LjKRvEwpaJWNzJ7RcfsdXMqTTKE9Kyo5hpYRYSXV1AFo4BgXjjPMGQ2TltNPRkJknCre7rUMx5X+SbORozE4GgouTu2MLiy+vp+v1ONh1ovD79uLgS+a9ECqBqw0aK1V+0O6LFDdoNWYoBSVIKMxhn4d/wQ4DUfFtBHHztFMJUC3+tS+mub+1cAXxix+awHwNRzDRDNDI4q62P6s3epmnsgOw6AAy4JWG1dR5JgeoLV1gKD16iF72cqSzXkNdR/wv2OcsjHMMbTEh7dUqLW0jRZ3iwLXUTiv12Ycu0acAWBJjxCMWdUGrxgjL7EHm/UKXFlgE3chP4xxXtjTe8R4VQpYNgbDU6imF4kFrVMMaM1VYPexg3ctLmhtWHUPy5LN+QDDtcCDI07kNqpj6IkP78TxUEUVeuESc7SJgR/hXPAn4+hoVuop40ZTqLeZIu3rJPN0L6wG/qyLrWcUbY3o0XBnDs+2/dvTcSXYclFDNyvaGN2oNjqFPLyo4gIHB+BSJe4ZQliA57AqEz+0HRfWcFVBbu9JkH04Hquic/ArHAvoGuDRAXGJpZOXE910N+gFLszlWNX6Xws8J7UPsk4LH9T2jwulUgNnfF8F/FefGmLbcJ9tLnLiapqKFGWLWkZ92AJ2qqb1cVx8Rlm13WtUW/XtFtW42T2B326cUXZ3iU2yO3X2nybxxtfzcIboomaDx9S2VAfxYbqQamzmbg8uyHKTbswVuPii4zJOAD449Uhcys/mMYnR8uDzRVzxiLN7OMD8/V9ScG4W6WMTFzJ/fio8YVAdjFXTOm3CbC87ebz4ACU5hqZV9hrgHifiQ0nNmwWwfWqu2Kia30UZoOUVhpUKWOMS5uAVkXNxlcaPy9AkvUa2A1fgIyo6T7FJbG7WQByXZHBlV3E0jEaAfC4uaH9hysEKkwc4U8KO1a7QxFE0eVlMHqEl7Vuv+6zTkd+3/+gxc7jYCkV/Y4rBtjtooy1c0Y4yPPC/MQ6uxcVD1AFaMoAJGTadcFkPV5BqSntRUaqQpJKXi5480qR9H1P7Wtqp4p/91DH0EHt683txcVcNE/LUMk6l9wPfLHoUtG81f7Y8X//vvBqOh0GCMMJFFp4G/BEu5ujbwI9T+XJFwbiFs7UdOCCvPUO2Q34OF/y8HldtG+3vJTivaumwpqZ5CwTQCjLtYJXg3O2X6sYDZ8j/OC5sYU/qRS854waX4jjj0zUPxXhKx7VakmVcuA5HJdPA0e/82DA6lLYbEEAryJSLd3gcj/NUYo4zC4H34EIU1uE4zFvm77oZkKNULNb7jBbX6ABYP01peowhCaI3ru8YhEMp7nDe9qBVl00ryPht7nhC2/lu/TnXIXn5CBzH1e3A23Dl1dspmuRO0fctQ59zRo+k7NvGLBmaLtEATR53WrSr9MzQBbSCpkUgycsInqz62FJF27KCPHsZsf3nzzacWGmPoQelY4FP4Tx+m3HxVtuA+3HBq7N6/wG4Gocn4IIrX5wR0iDGSH3DhKRlDazIRrOLZyOA1uTYZlAN4TsV2CluBT6Ei3KuArSqIPDr1M479ZRwXx/t9FrAg0YzijPG0QPXITh7l8+H26PXPt07i3HG+yijMGs6oPJGHJFjI4S45AOsTqAV4YLDAmiNr8wH/qCC5yzHBTieUBFo+bW0VK+qZDmulPqJOJd7P5rWJ3CR6b1Saewe8RrYYr2yaJe7FV1IcAQCBPNL8eRnC1rn4VyTwaY1Gap6mWs/cDguvaJK3i6pqH22nYfoupU+UsdiXJrJWsN71Y0jPjJ2rk7tF3Pcyxojbyu7EMfS0ZjC1KxKq9wG0CqfRzlKbYiphmwwUc1lvtEgyrYvqqh9/pqna/R44KA+2umPbB8ATgK2mOj7Vh9Akm5/t9xcb4yfh+NIX1/wKBj1YRPM8ywZ8TXe19sxgFZ2X/3Y7B+BNs7WNCdRKg2pX5kb0nrJU0LNe/C+DrwM5zW8P+XtaldQ2cd70S4H3lwiVeXXXf4ubyL9bA+AnWO49Q8FmI1zphikQStJMRcwoTa+b3ag0PE87Ftx3qF4SBvSHzv2aVuiAS8u3+8tuCjmXkZy/9k3DNjVcezx7bwLZwzvd3687WoOV+7rGJz99kcG/KIUV3unOKw0saBNhduBM9afZZ4lBTyqXzP9ktTxdg+u5Fgvr6P/bIuCVtyh6pAlRZQB77XbO+w1HxN3e95qHZGpsvHBVDWMVxSo+DLqV6TXUhH5aYciHrtE5Ci9Jx5iO2Ntw5Ei8pAMXn4pIi/M0W9/z0elXtkjIssLzk+UWssLReTPReSzWv2mSFWku0TkHBFZXMFeiXUvXp/xfatyfIe/570Zz/p0ah4HuYYPFZH7OrThIRE5pugm9h38kALWLSJykNngTBhoISJHiMgXROQRLY22SUSOrWEi80w4ukG/KiJ7U+W+qihDtldEbhKRo3P22wLGGl2Q7QGWS3tURG4WkZdUMD9Rh3JyS0TkVBFZp4DxXS2x9qh+/6yI7BaRe0XkyyJykb7QGx1AouzLdIGIfFhEHtDvvVtETi/Qb3/vO0Tk+/qsn6li0qhpb/s2PEfH9RER2afrebmI8P8N2y6tAFn6DAAAAABJRU5ErkJggg==" x="160" y="21.5" width="100" height="20"/></mask><rect x="142" y="19" width="136" height="31" rx="10" fill="#000" opacity=".3"/><rect x="142" y="15" width="136" height="32" rx="10" fill="url(#lpg)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><rect x="158" y="20" width="104" height="24" fill="#0A3F57" mask="url(#lgm)"/>';
+ for(let j=0;j<S;j++)h+=`<rect class="slot" id="s${j}" x="${j*DX+3}" y="334" width="${DX-6}" height="66"/>`;
+ for(let r=0;r<R;r++)for(let i=-7;i<20;i++){const x=X0+(i-r/2)*DX,y=Y0+r*DY;if(x<12||x>338)continue;h+=`<circle cx="${x+2}" cy="${y+4}" r="5" fill="#000" opacity=".3"/><circle cx="${x}" cy="${y}" r="5" fill="url(#pg)" stroke="#2E9AAB" stroke-width=".5"/>`}
+ for(let x=0;x<350;x+=DX)h+=`<rect x="${x-3}" y="328" width="6" height="72" rx="3" fill="url(#dv)"/>`;
+ h+='<polyline id="spr" fill="none" stroke="#D6F5F8" stroke-width="4" stroke-linejoin="round"/>';
+ h+='<g id="plg"><rect x="381" y="344" width="12" height="70" rx="6" fill="url(#dv)" stroke="#2E9AAB" stroke-width=".5"/><rect x="365" y="338" width="44" height="9" rx="4.5" fill="url(#dv)" stroke="#2E9AAB" stroke-width=".5"/></g>';
+ h+='<g id="ball"><circle cx="1.5" cy="3" r="8" fill="#000" opacity=".3"/><circle r="8" fill="url(#bg)" stroke="#b07a00" stroke-width=".5"/></g>';
+ bd.innerHTML=h}
+const ball=G.$('ball'),plg=G.$('plg'),spr=G.$('spr'),ext=G.$('ext'),pb=G.$('pb');
+const fit=()=>pb.style.setProperty('--u',(bd.clientWidth/420)+'px'),ro=new ResizeObserver(fit);fit();ro.observe(bd);
+const put=(x,y)=>ball.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+let pull=0,drag=null,armed=true;
+function spring(){const y0=347+pull,y1=400,n=8,p=[];for(let i=0;i<=n;i++)p.push((i%2?373:401)+','+(y0+(y1-y0)*i/n).toFixed(1));spr.setAttribute('points',p.join(' '))}
+function setPull(v){pull=Math.max(0,Math.min(MAXP,v));plg.style.transform=`translateY(${pull}px)`;ext.style.transform=`translateY(calc(var(--u,1px)*${pull.toFixed(1)}))`;spring();if(armed)put(LX,REST+pull)}
+function release(){
+ const p=pull;drag=null;plg.classList.add('snap');ext.classList.add('snap');pull=0;plg.style.transform='translateY(0px)';ext.style.transform='translateY(0px)';spring();
+ if(!armed||G.busy)return;
+ if(p<14){put(LX,REST);G.msg('再拉深一點，放開才會發射');return}
+ if(window.HUB&&!HUB.can()){put(LX,REST);return}
+ launch(p);
+}
+ext.addEventListener('pointerdown',e=>{if(G.busy||!armed)return;e.preventDefault();plg.classList.remove('snap');ext.classList.remove('snap');drag={y:e.clientY,p:pull};try{ext.setPointerCapture(e.pointerId)}catch(x){}});
+ext.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ext.addEventListener('pointermove',e=>{if(drag)setPull(drag.p+(e.clientY-drag.y)*420/bd.clientWidth)});
+ext.addEventListener('pointerup',()=>{if(drag)release()});ext.addEventListener('pointercancel',()=>{if(drag)release()});ext.addEventListener('lostpointercapture',()=>{if(drag)release()});addEventListener('pointerup',()=>{if(drag)release()});addEventListener('blur',()=>{if(drag)release()});
+function launch(p){
+ G.busy=true;armed=false;G.$('go').disabled=true;G.msg('珠子發射！');G.$('tip').style.display='none';
+ bd.querySelectorAll('.slot').forEach(s=>s.classList.remove('w'));labels();
+ const j=P.pickIndex(),seq=[{x:LX,y:70,d:230,e:1}],rnd=(a,b)=>a+Math.random()*(b-a),c=X0+(j-HC)*DX;
+ const m=p>=MAXP-1?Math.floor(Math.random()*S)-HC:Math.max(-HC,Math.min(HC,Math.round(HC-2*HC*(p-14)/(MAXP-14))+Math.floor(Math.random()*3)-1));
+ let x0=X0+m*DX,steps=null;
+ const U=Math.round((c-x0)/(DX/2)),okx=(x,r)=>Math.abs(x-X0)<=(r%2?HC-.5:HC)*DX+1;
+ let k=Math.max(0,Math.min(R,Math.round((U+R)/2)));
+ if(Math.random()<.6){const k2=k+(Math.random()<.5?1:-1);if(k2>=0&&k2<=R&&Math.abs((U-(2*k2-R))/2)<=2)k=k2}
+ const LT=(U-(2*k-R))/2;
+ for(let q=0;q<400&&!steps;q++){
+  const dn=G.shuffle(Array.from({length:R},(_,i)=>i<k?1:-1)),lat=Array.from({length:Math.abs(LT)},()=>Math.floor(Math.random()*R));
+  let x=x0,s=[],good=true;
+  for(let r=0;r<R&&good;r++){
+   for(const lr of lat)if(lr===r&&good){x+=Math.sign(LT)*DX;if(okx(x,r))s.push({x,r,lat:1});else good=false}
+   if(!good)break;
+   x+=dn[r]*DX/2;if(r<R-1){if(okx(x,r+1))s.push({x,r:r+1});else good=false}
+  }
+  if(good&&Math.abs(x-c)<1)steps=s;
+ }
+ if(!steps){x0=c;steps=[];let x=c,g=c>X0?-1:1;for(let r=0;r<R-1;r++){x+=g*DX/2;g=-g;steps.push({x,r:r+1})}}
+ for(let q=1;q<=8;q++){const t=q/8,u=1-t;seq.push({x:u*u*LX+2*u*t*LX+t*t*318,y:u*u*70+2*u*t*16+t*t*20,d:22})}
+ {const ex=x0,ey=Y0-13,cx=(318+ex)/2,ds=Math.abs(318-ex);for(let q=1;q<=8;q++){const t=q/8,u=1-t;seq.push({x:u*u*318+2*u*t*cx+t*t*ex,y:u*u*20+2*u*t*10+t*t*ey,d:16+ds*.13})}}
+ {let px=x0,py=Y0-13;
+  for(const st of steps){
+   if(Math.random()<.22)seq.push({x:px+rnd(-2,2),y:py,d:rnd(120,170),b:rnd(.35,.6)});
+   px=st.x+rnd(-4,4);py=Y0+st.r*DY-13;
+   seq.push({x:px,y:py,d:st.lat?rnd(210,270):rnd(140,220),b:st.lat?rnd(.9,1.3):rnd(.3,.9)});
+  }}
+ seq.push({x:c+rnd(-3,3),y:389,d:rnd(380,460),b:rnd(.6,1.2)});seq.push({x:c,y:389,d:190,b:.5});
+ const end=()=>{put(X0+(j-HC)*DX,389);G.$('s'+j).classList.add('w');labels(j);G.busy=false;G.$('go').disabled=false;
+  G.result(P.items[j].n,{winText:'珠子掉進第 '+(j+1)+' 格'});
+  setTimeout(()=>{if(!G.busy){armed=true;setPull(0);G.$('tip').style.display=''}},1300)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
+ let i=0,a={x:LX,y:REST},t0=performance.now();
+ (function tick(now){
+  const b=seq[i];let t=Math.min(1,(now-t0)/b.d);const tt=b.e?1-(1-t)*(1-t):t;
+  put(a.x+(b.x-a.x)*tt,b.b?a.y+(b.y-a.y)*t*t-16*b.b*Math.sin(Math.PI*t)*(1-t*.5):a.y+(b.y-a.y)*tt);
+  if(t>=1){a=b;i++;t0=now;if(i>=seq.length)return end()}
+  requestAnimationFrame(tick)})(t0);
+}
+G.$('go').addEventListener('click',()=>{
+ if(G.busy||!armed||drag)return;plg.classList.remove('snap');ext.classList.remove('snap');const s=performance.now();
+ (function pullDown(now){const t=Math.min(1,(now-s)/380);setPull(MAXP*t);if(t<1)requestAnimationFrame(pullDown);else setTimeout(release,120)})(s);
+});
+setPull(0);labels();G.hist();
+}
+</script>
+<p class="nog">本活動為 FLESIM 行銷贈獎活動，非賭博或博弈行為。參加不需付費，遊戲次數與獎項均不得兌換現金，詳見活動條款。</p>
+</body>
+</html>

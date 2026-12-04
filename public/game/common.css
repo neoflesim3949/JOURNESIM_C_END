@@ -1,0 +1,41 @@
+/* VOICE: bright, breezy travel brand; clear sky, light and friendly
+   IDEA: an airport-lounge game corner in FLESIM sky blue and white chrome
+   PICTURE: the game itself, large and three-dimensional, at the top
+   COLOUR and TYPE: sky-blue field, brand blue #0E7490, cyan and sunshine yellow accents, coupon red for calls to action; Noto Sans TC heavy
+   LAYOUT: title, the toy centred, result under it, history and settings below */
+:root{color-scheme:light;--bg:#FFF6E5;--ink:#10232E;--blue:#0E7490;--deep:#0A3F57;--mut:#4A5B66;--line:#E9DFCB;
+ --metal:linear-gradient(135deg,#ffffff,#E3F6F8 32%,#9EDDE4 68%,#F1FBFC);--thick:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -8px 12px rgba(11,79,108,.16),0 6px 0 #6CC8D2,0 11px 0 #2E9AAB,0 30px 40px rgba(11,79,108,.22)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(ellipse 280px 80px at 12% 150px,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 340px 90px at 88% 90px,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 260px 70px at 70% 420px,rgba(255,255,255,.8),transparent 70%),linear-gradient(#bfe0ff,#e6f3ff 420px,#FFF6E5 900px);background-repeat:no-repeat}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+header{text-align:center;padding-bottom:0}
+.brand{margin:0 0 8px;font-weight:700;font-size:14px;letter-spacing:.2em;color:var(--blue)}
+h1{font:900 clamp(32px,6vw,52px)/1.05 "Noto Sans TC",sans-serif;margin:0;color:var(--deep)}
+header p.sub{margin:10px auto 0;max-width:34em;color:#4A5B66}
+main{display:grid;justify-items:center;gap:22px}
+.result{min-height:76px;text-align:center}
+.result h2{font:900 clamp(26px,5vw,38px)/1.15 "Noto Sans TC",sans-serif;margin:0;color:var(--blue)}
+.result p{margin:6px 0 0;color:#4A5B66}
+.hist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}
+.hist span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:#4A5B66}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.row.left{justify-content:flex-start;margin-bottom:12px}
+button{font-family:"Noto Sans TC",sans-serif}
+.b1,.b2{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 22px;border-radius:999px;border:0;cursor:pointer}
+.b1{background:linear-gradient(#19A9BC,#0E7490 60%,#0B5F7E);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 5px 0 #0B4F6C,0 10px 14px rgba(242,84,91,.3)}
+.b1:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 #0B4F6C,0 4px 6px rgba(242,84,91,.3)}
+.b1:disabled{opacity:.6;cursor:default}
+.b2{background:#fff;color:var(--ink);border:2px solid #E9DFCB}
+button:focus-visible,input:focus-visible{outline:3px solid #19A9BC;outline-offset:2px}
+details{width:min(100%,640px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 18px;box-shadow:0 8px 24px rgba(11,79,108,.08)}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;margin:6px 0 10px}
+th,td{padding:6px 4px;text-align:start;border-bottom:1px solid #E9DFCB;font-size:14px}
+td.lb{font:900 20px "Noto Sans TC",sans-serif;color:var(--blue);width:34px}
+input{font:16px "Noto Sans TC",sans-serif;width:100%;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input[type=number]{width:80px;text-align:right}
+.x{background:transparent;color:var(--mut);border:0;min-height:40px;padding:0 10px;font-size:20px;cursor:pointer}
+.note{font-size:13px;color:var(--mut);margin:0 0 10px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:600px){input[type=number]{width:60px}}
