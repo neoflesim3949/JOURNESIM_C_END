@@ -180,6 +180,7 @@ window.HUB=(function(){var emb=parent!==window,left=null;
 </section>
 
 <script>
+const TIER=n=>{n=String(n);if(/機票/.test(n))return'頭獎';if(/貴賓室/.test(n))return'貳獎';const m=n.match(/(\d+)\s*元/)||n.match(/NT\$\s*(\d+)/);const t={500:'參獎',150:'肆獎',100:'伍獎',50:'陸獎',30:'柒獎',10:'捌獎',5:'玖獎'};return(m&&t[+m[1]])||''};
 {
 const RAR=['SSR','SR','R','N'];
 const RC={SSR:'#ffc93c',SR:'#ff5a6b',R:'#3d8bfd',N:'#a7b0ba'};
@@ -239,7 +240,7 @@ function one(){
   setTimeout(()=>{
    const lose=/謝謝|再接再厲/.test(it.n);
    $('out').innerHTML=`<div class="prize"><span class="tag" style="--c:${RC[it.r]}">${esc(it.r)}</span><h2>${esc(it.n)}</h2></div>`;
-   $('hint').textContent=lose?'下一顆會更好':(it.r==='SSR'?'大獎出現！':'恭喜獲得');
+   $('hint').textContent=lose?'下一顆會更好':(TIER(it.n)?'恭喜中'+TIER(it.n)+'！':'恭喜獲得');
    busy=false;$('one').disabled=$('ten').disabled=false;$('tip').classList.remove('off');renderBook();HUB.done(it.n,lose);
   },2550);
  });

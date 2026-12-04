@@ -119,7 +119,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <a class="back js-back" href="index.html#home">← 返回遊戲中心</a><br>
   <span class="badge">開春登機祭｜期限屆至補抽</span>
   <h1>剩餘獎池抽獎<span class="adm">主辦單位用</span></h1>
-  <p>活動到 2027 年 3 月 31 日結束時，頭獎、二獎、三獎還沒在遊戲中送出的，於 2027 年 4 月 15 日依每個人累計獲得的遊戲次數比例抽出。這一頁是主辦單位開獎用，參加者沒有入口。</p>
+  <p>活動到 2027 年 3 月 31 日結束時，頭獎、貳獎、參獎還沒在遊戲中送出的，於 2027 年 4 月 15 日依每個人累計獲得的遊戲次數比例抽出。這一頁是主辦單位開獎用，參加者沒有入口。</p>
 </div></header>
 
 <main><div class="wrap">
@@ -132,7 +132,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   </div>
   <ol class="rule">
     <li>每個人的權重等於活動期間累計獲得的遊戲次數，因「再試一次」多玩的不算。</li>
-    <li>依頭獎、二獎、三獎的順序，一組一組抽。同一個獎還剩幾名，就一次抽出幾位。</li>
+    <li>依頭獎、貳獎、參獎的順序，一組一組抽。同一個獎還剩幾名，就一次抽出幾位。</li>
     <li>每個人最多得一個獎，抽中後就從獎池移出。</li>
   </ol>
 </section>
@@ -151,7 +151,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <div class="ch"><h2 id="h-res">開獎結果</h2><span class="note" id="r-note">尚未開獎</span></div>
   <p class="note" id="res-empty">抽出的得獎者會依序列在這裡。</p>
   <div class="rtw" id="res-wrap" hidden><table class="rt"><thead><tr><th scope="col">獎項</th><th scope="col">獎項名稱</th><th scope="col">獲獎者</th><th scope="col">會員編號</th></tr></thead><tbody id="res"></tbody></table></div>
-  <div class="tools"><button class="sec" id="toggle-game" type="button" aria-expanded="false" aria-controls="res">展開含遊戲抽中</button><span class="note"><b class="demo">示範</b>遊戲中已送出的頭獎、二獎、三獎得獎者，正式開獎時由後端提供</span></div>
+  <div class="tools"><button class="sec" id="toggle-game" type="button" aria-expanded="false" aria-controls="res">展開含遊戲抽中</button><span class="note"><b class="demo">示範</b>遊戲中已送出的頭獎、貳獎、參獎得獎者，正式開獎時由後端提供</span></div>
 </section>
 
 </div></main>
@@ -160,8 +160,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 // ===== 示範設定：正式開獎時，待抽數量、獎池人數、權重總和與每次抽出的結果都由後端提供 =====
 var PRIZES = [
   { lv: '頭獎', n: '沖繩雙人來回機票', q: 1, g: 0 },
-  { lv: '二獎', n: '龍騰貴賓室使用資格', q: 3, g: 0 },
-  { lv: '三獎', n: '日本 eSIM 折抵券 NT$500', q: 15, g: 5 }   // q 待補抽名額；g 已在遊戲中抽中的人數（示範）
+  { lv: '貳獎', n: '龍騰貴賓室使用資格', q: 3, g: 0 },
+  { lv: '參獎', n: '日本 eSIM 折抵券 NT$500', q: 15, g: 5 }   // q 待補抽名額；g 已在遊戲中抽中的人數（示範）
 ];
 var DEMO_PEOPLE = 10000;      // 示範獎池人數（只存在記憶體，不會全部畫在頁面上）
 var ROW = 64, SPIN_ROWS = 34; // 滾動視窗每列高度、每次滾過幾個名字

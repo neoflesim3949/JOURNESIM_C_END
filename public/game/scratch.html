@@ -139,6 +139,7 @@ window.HUB=(function(){var emb=parent!==window,left=null;
 <canvas class="confetti" id="conf"></canvas>
 
 <script>
+const TIER=n=>{n=String(n);if(/機票/.test(n))return'頭獎';if(/貴賓室/.test(n))return'貳獎';const m=n.match(/(\d+)\s*元/)||n.match(/NT\$\s*(\d+)/);const t={500:'參獎',150:'肆獎',100:'伍獎',50:'陸獎',30:'柒獎',10:'捌獎',5:'玖獎'};return(m&&t[+m[1]])||''};
 {
 const DEF=[
  {c:'日',n:'沖繩雙人來回機票',p:0.0001},
@@ -238,7 +239,7 @@ function finish(){
  if(state.win){
   stats.win++;
   document.querySelectorAll('.cell').forEach(el=>{if(el.dataset.c===state.win.c)el.classList.add('hit')});
-  $('result').innerHTML=`<h2>恭喜中獎！</h2><p>${state.win.c===CH[0]?"三個 FLESIM 標誌":"三面"+NM[Math.max(0,CH.indexOf(state.win.c))]+"國旗"}・${esc(state.win.n)}</p>`;
+  $('result').innerHTML=`<h2>恭喜中${TIER(state.win.n)||'獎'}！</h2><p>${state.win.c===CH[0]?"三個 FLESIM 標誌":"三面"+NM[Math.max(0,CH.indexOf(state.win.c))]+"國旗"}・${esc(state.win.n)}</p>`;
   confetti();
  }else{
   $('result').innerHTML=`<h2>再接再厲</h2><p>差一點點，再刮一張試試手氣</p>`;

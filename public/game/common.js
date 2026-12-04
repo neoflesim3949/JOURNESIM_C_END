@@ -4,13 +4,14 @@ G.$=id=>document.getElementById(id);
 G.esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 G.load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 G.save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+G.tier=n=>{n=String(n);if(/機票/.test(n))return'頭獎';if(/貴賓室/.test(n))return'貳獎';const m=n.match(/(\d+)\s*元/)||n.match(/NT\$\s*(\d+)/);const t={500:'參獎',150:'肆獎',100:'伍獎',50:'陸獎',30:'柒獎',10:'捌獎',5:'玖獎'};return(m&&t[+m[1]])||''};
 G.lose=n=>/謝謝|再接再厲/.test(n);
 G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 G.msg=t=>{G.$('result').innerHTML='<p>'+G.esc(t)+'</p>'};
 G.hist=()=>{const el=G.$('hist');if(!el||!G.histKey)return;const h=G.load(G.histKey,[]);el.innerHTML=h.map((x,k)=>'<span>'+(k?'':'最新：')+G.esc(x)+'</span>').join('')};
 G.result=(name,o={})=>{
  const lose=o.lose??G.lose(name);
- G.$('result').innerHTML=lose?`<h2>${G.esc(name)}</h2><p>${G.esc(o.loseText||'差一點點，再試一次')}</p>`:`<h2>恭喜！${G.esc(name)}</h2><p>${G.esc(o.winText||'')}</p>`;
+ G.$('result').innerHTML=lose?`<h2>${G.esc(name)}</h2><p>${G.esc(o.loseText||'差一點點，再試一次')}</p>`:`<h2>恭喜${G.tier(name)?'中'+G.tier(name):''}！${G.esc(name)}</h2><p>${G.esc(o.winText||'')}</p>`;
  if(!lose)G.confetti();
  if(window.HUB)HUB.done(name,lose);
  if(G.histKey){const h=G.load(G.histKey,[]);h.unshift(name);G.save(G.histKey,h.slice(0,10));G.hist()}

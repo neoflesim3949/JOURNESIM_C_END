@@ -264,6 +264,7 @@ section{padding:80px 0}
 .cps b small{font-size:12px;font-weight:900;margin-right:2px}
 .cps b .num{font-size:38px}
 .cps li>span{font-weight:900;font-size:14px}
+.cps .lv{font-style:normal;font-weight:900;font-size:13px;color:var(--sea);margin-bottom:4px}
 .cps em{font-style:normal;font-size:12px;color:var(--muted)}
 .coupons p{margin:16px 0 0;font-size:13px;color:var(--muted)}
 .rules-more{margin:12px 0 0}
@@ -320,6 +321,7 @@ section{padding:80px 0}
 .emb .hero .sun{top:-10px}
 .emb .plane{top:64px}
 @media (max-width:760px){.emb .hero{padding-top:36px}.emb .hero .sun{top:14px}.emb .plane{top:180px}}
+/* 按鈕固定在卡片底部，不受說明字數影響 */.game{display:flex;flex-direction:column;align-items:center}.game h3{width:100%}.game p{flex:1 0 auto}.game .chip{margin-top:auto}
 </style>
 </head>
 <body>
@@ -426,13 +428,13 @@ section{padding:80px 0}
         <div class="qty"><span class="num">1</span>名</div>
       </div>
       <div class="prize silver">
-        <span class="rank">二獎</span>
+        <span class="rank">貳獎</span>
         <h3>龍騰貴賓室使用資格</h3>
         <p>桃園機場適用，每名 1 次，2027 年 12 月 31 日前使用。</p>
         <div class="qty"><span class="num">3</span>名</div>
       </div>
       <div class="prize silver">
-        <span class="rank">三獎</span>
+        <span class="rank">參獎</span>
         <h3>日本 eSIM 折抵券 NT$500</h3>
         <p>購買日本 eSIM 專用，不限最低消費，2027 年 12 月 31 日前使用。</p>
         <div class="qty"><span class="num">20</span>名</div>
@@ -445,14 +447,14 @@ section{padding:80px 0}
       </div>
     </div>
     <div class="coupons">
-      <h3>還有 246,350 張折抵券，玩到當場入帳</h3>
+      <h3>肆獎到玖獎：還有 246,350 張折抵券，玩到當場入帳</h3>
       <ul class="cps">
-        <li><b><small>NT$</small><span class="num">150</span></b><span>350 張</span><em>滿 NT$300 可用</em></li>
-        <li><b><small>NT$</small><span class="num">100</span></b><span>1,000 張</span><em>滿 NT$200 可用</em></li>
-        <li><b><small>NT$</small><span class="num">50</span></b><span>5,000 張</span><em>滿 NT$100 可用</em></li>
-        <li><b><small>NT$</small><span class="num">30</span></b><span>10,000 張</span><em>不限金額</em></li>
-        <li><b><small>NT$</small><span class="num">10</span></b><span>30,000 張</span><em>不限金額</em></li>
-        <li><b><small>NT$</small><span class="num">5</span></b><span>200,000 張</span><em>不限金額</em></li>
+        <li><i class="lv">肆獎</i><b><small>NT$</small><span class="num">150</span></b><span>350 張</span><em>滿 NT$300 可用</em></li>
+        <li><i class="lv">伍獎</i><b><small>NT$</small><span class="num">100</span></b><span>1,000 張</span><em>滿 NT$200 可用</em></li>
+        <li><i class="lv">陸獎</i><b><small>NT$</small><span class="num">50</span></b><span>5,000 張</span><em>滿 NT$100 可用</em></li>
+        <li><i class="lv">柒獎</i><b><small>NT$</small><span class="num">30</span></b><span>10,000 張</span><em>不限金額</em></li>
+        <li><i class="lv">捌獎</i><b><small>NT$</small><span class="num">10</span></b><span>30,000 張</span><em>不限金額</em></li>
+        <li><i class="lv">玖獎</i><b><small>NT$</small><span class="num">5</span></b><span>200,000 張</span><em>不限金額</em></li>
       </ul>
       <p>總獎項價值超過 NT$200 萬元。折抵券可在 FLESIM 自有通路購買 SIM 卡或 eSIM 時使用，每筆訂單限用一張，2027 年 12 月 31 日前有效。</p>
     </div>
@@ -506,10 +508,11 @@ section{padding:80px 0}
   <div class="wrap">
     <div class="sec-head"><span class="kicker">FAQ</span><h2>參加前你可能想知道</h2></div>
     <div class="faq">
-      <details><summary>怎麼知道自己有沒有中獎？</summary><p>遊戲玩完當場顯示結果。折抵券會發到你綁定的帳號；頭獎、二獎得主會另外收到 LINE 訊息，請在 2027 年 6 月 30 日前回覆領獎資料。</p></details>
-      <details><summary>活動什麼時候結束？</summary><p>2027 年 3 月 31 日 23:59，或全體參加者累計玩滿 1,000,000 次，先到的那一個為準。如果到 3 月 31 日頭獎、二獎、三獎還沒在遊戲中送出，主辦單位會在 2027 年 4 月 15 日依每個人累計獲得的遊戲次數比例，隨機抽出得獎者。</p></details>
+      <details><summary>怎麼知道自己有沒有中獎？</summary><p>遊戲玩完當場顯示結果。參獎到玖獎的折抵券會直接發到你綁定的帳號；頭獎、貳獎得主會另外收到 LINE 訊息，請在 2027 年 6 月 30 日前回覆領獎資料。</p></details>
+      <details><summary>活動什麼時候結束？</summary><p>2027 年 3 月 31 日 23:59，或全體參加者累計玩滿 1,000,000 次，先到的那一個為準。如果到 3 月 31 日頭獎、貳獎、參獎還沒在遊戲中送出，主辦單位會在 2027 年 4 月 15 日依每個人累計獲得的遊戲次數比例，隨機抽出得獎者。</p></details>
       <details><summary>遊戲次數用完了怎麼辦？</summary><p>活動期間購買 eSIM，每筆訂單加 5 次（每人上限 15 次）；每邀請 1 位新朋友成功綁定加 5 次，沒有上限。次數在活動結束前都能用。</p></details>
-      <details><summary>折抵券怎麼用？</summary><p>在 FLESIM 自有通路購買 SIM 卡或 eSIM 時使用，每筆訂單限用一張，不能和其他優惠併用，2027 年 12 月 31 日前有效。NT$150 券須滿 NT$300、NT$100 券須滿 NT$200、NT$50 券須滿 NT$100；其他面額不限金額。三獎的 NT$500 券限購買日本 eSIM。</p></details>
+      <details><summary>邀請連結和推薦連結是同一個嗎？</summary><p>是同一個。你的專屬連結（fles.im/r/ 開頭）同時算遊戲邀請和推薦回饋：朋友用它綁定 LINE，你多 5 次遊戲；朋友之後買 eSIM，你依 FLESIM 推薦回饋辦法拿回饋。朋友綁定或第一次下單時用了誰的連結（先發生的為準），誰就是他的推薦人。</p></details>
+      <details><summary>折抵券怎麼用？</summary><p>在 FLESIM 自有通路購買 SIM 卡或 eSIM 時使用，每筆訂單限用一張，不能和其他折扣併用，2027 年 12 月 31 日前有效。用券的訂單一樣能拿推薦回饋和點數回饋，以折抵後實付金額計算。NT$150 券須滿 NT$300、NT$100 券須滿 NT$200、NT$50 券須滿 NT$100；其他面額不限金額。參獎的 NT$500 券限購買日本 eSIM。</p></details>
       <details><summary>機票可以自己選日期和航空公司嗎？</summary><p>由主辦單位代為訂票，航空公司為樂桃航空，不含託運行李。得獎者可在 2027 年 12 月 31 日前的搭乘期間內提出希望日期，依當時機位安排。</p></details>
       <details><summary>中獎要繳稅嗎？</summary><p>依台灣稅法，機會中獎屬於所得，主辦單位會依規定辦理申報或扣繳，得獎者需提供身分資料。</p></details>
       <details><summary>我本來就是 FLESIM 好友，可以參加嗎？</summary><p>可以。在 LINE 圖文選單點「玩遊戲」完成綁定拿 1 次，填完 2 題再拿 5 次。</p></details>
@@ -550,7 +553,7 @@ section{padding:80px 0}
         </a>
         <button class="sbtn more" id="btn-more" type="button" hidden>更多分享方式</button>
       </div>
-      <p class="share-tip" id="share-status" aria-live="polite">想讓朋友加入後幫你多 5 次遊戲？加好友後到 LINE 選單「玩遊戲」取得你的專屬邀請連結。</p>
+      <p class="share-tip" id="share-status" aria-live="polite">想讓朋友加入後幫你多 5 次遊戲？加好友後到 LINE 選單「玩遊戲」或會員中心「我的推薦」取得你的專屬推薦連結。朋友綁定你多 5 次，朋友之後買 eSIM，你還有推薦回饋。</p>
     </div>
   </div>
 </section>
@@ -572,11 +575,11 @@ section{padding:80px 0}
     <li>參加資格：居住於台灣地區、持有 LINE 帳號並完成綁定 FLESIM LINE 官方帳號者，每人限一個帳號。未滿 18 歲者得獎，須由法定代理人簽署同意書。</li>
     <li>遊戲次數：綁定 LINE 1 次、完成問卷 5 次、購買 eSIM 每筆訂單 5 次（每人上限 15 次）、每成功邀請 1 位新好友綁定 5 次（無上限）。活動結束後未使用之次數失效。解除 LINE 綁定時，原帳號未使用之次數全部失效；重新綁定或改綁其他帳號者，不重新計次。</li>
     <li>首次加入 FLESIM LINE 官方帳號並完成綁定者，每人可獲得 NT$50 eSIM 見面禮折抵券 1 張，發放後 90 天內有效。</li>
-    <li>獎項共 1,000,000 個結果：頭獎沖繩雙人來回機票 1 名、二獎龍騰貴賓室 3 名、三獎日本 eSIM 專用折抵券 NT$500 共 20 名，以及 NT$150 至 NT$5 折抵券共 246,350 張、再試一次 55,000 次、再接再厲 698,626 次。</li>
+    <li>獎項共 1,000,000 個結果：頭獎沖繩雙人來回機票 1 名、貳獎龍騰貴賓室 3 名、參獎日本 eSIM 專用折抵券 NT$500 共 20 名，以及肆獎至玖獎 NT$150 至 NT$5 折抵券共 246,350 張、再試一次 55,000 次、再接再厲 698,626 次。</li>
     <li>遊戲結果由系統以隨機方式產生，各款遊戲共用同一獎池。部分獎項設有出現區間，區間內之位置由系統隨機決定，區間不對外公開；各次遊戲之實際中獎機率並非固定。</li>
-    <li>活動因 2027 年 3 月 31 日屆至而結束時，頭獎、二獎、三獎如有尚未送出者，於 2027 年 4 月 15 日依每人累計獲得之遊戲次數比例隨機抽出。</li>
-    <li>頭獎及二獎得獎者須於 2027 年 6 月 30 日前回覆領獎資料，逾期視同放棄。獎項所得依中華民國所得稅法辦理申報或扣繳。</li>
-    <li>以虛設帳號、多重帳號、程式或其他不正當方式參加者，主辦單位得取消其資格並追回獎項。</li>
+    <li>活動因 2027 年 3 月 31 日屆至而結束時，頭獎、貳獎、參獎如有尚未送出者，於 2027 年 4 月 15 日依每人累計獲得之遊戲次數比例隨機抽出。</li>
+    <li>頭獎及貳獎得獎者須於 2027 年 6 月 30 日前回覆領獎資料，逾期視同放棄。獎項所得依中華民國所得稅法辦理申報或扣繳。</li>
+    <li>邀請連結即為會員專屬推薦連結。受邀者經推薦連結完成綁定或首筆訂單（先發生者為準），連結所屬參加者即為其推薦人，推薦回饋依 FLESIM 推薦回饋辦法辦理，不屬本活動獎項。</li><li>以虛設帳號、多重帳號、自我邀請、程式或其他不正當方式參加者，主辦單位得取消其資格並追回獎項。</li>
   </ol>
   <p class="rules-more">以上為摘要，完整內容以活動條款為準。<a class="js-terms" href="#">閱讀完整活動條款</a></p>
 </div>
@@ -599,7 +602,7 @@ var POOL_TOTAL = 1000000;                                // 活動總次數
   try {
     var here = new URLSearchParams(location.search);
     var out = new URL(LINE_URL);
-    ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
+    ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ch'].forEach(function (k) {
       var v = here.get(k); if (v) out.searchParams.set(k, v);
     });
     href = out.toString();
@@ -645,7 +648,7 @@ if (parent !== window) {
   });
 }
 
-// 分享：三種文案讓顧客自己選，連結帶 utm_content 追蹤哪版有效
+// 分享：四種文案讓顧客自己選。連結帶 utm_content（a～d＝文案、link＝純連結）與 ch（發送方式），後台據此統計哪一版有效
 (function () {
   var TEMPLATES = {
     a: '想像一下：晚上走在國際通，手上拿著冰淇淋，你邊走邊開地圖找下一間沖繩麵，網路一秒就通，完全不用找 Wi-Fi。\n我已經在玩遊戲拚這張雙人機票了，第二個位子我想留給你。\n加 FLESIM LINE 好友就能玩，填 2 題再送 5 次：',
@@ -659,23 +662,32 @@ if (parent !== window) {
   var status = document.getElementById('share-status');
 
   // 分享出去的網址不帶 ref（避免把別人的邀請碼轉傳出去），標記來源為 share
-  function buildUrl(k) {
+  // 正式上線時，會員本人的推薦碼由後端加上 ref（fles.im/r/…）
+  function buildUrl(k, ch) {
     try {
       var u = new URL(location.href);
       u.search = ''; u.hash = '';
       u.searchParams.set('utm_source', 'share');
       u.searchParams.set('utm_content', k);
+      if (ch) u.searchParams.set('ch', ch);
       return u.toString();
     } catch (e) { return location.href; }
   }
+  // 分享事件：有 GA4／GTM 時送進 dataLayer，正式上線另送後端
+  function track(tpl, via) {
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'share_click', share_template: tpl, share_via: via }); } catch (e) {}
+  }
+  var linkUrl = buildUrl('link', 'copy');
   function render() {
-    url = buildUrl(key);
+    url = buildUrl(key, 'copy');
     full = TEMPLATES[key] + '\n' + url;
     msgEl.textContent = full;
-    urlEl.value = url;
-    document.getElementById('btn-sms').href = 'sms:?&body=' + encodeURIComponent(full);
-    document.getElementById('btn-line').href = 'https://line.me/R/share?text=' + encodeURIComponent(full);
+    urlEl.value = linkUrl;
+    document.getElementById('btn-sms').href = 'sms:?&body=' + encodeURIComponent(TEMPLATES[key] + '\n' + buildUrl(key, 'sms'));
+    document.getElementById('btn-line').href = 'https://line.me/R/share?text=' + encodeURIComponent(TEMPLATES[key] + '\n' + buildUrl(key, 'line'));
   }
+  document.getElementById('btn-sms').addEventListener('click', function () { track(key, 'sms'); });
+  document.getElementById('btn-line').addEventListener('click', function () { track(key, 'line'); });
   document.querySelectorAll('input[name="tpl"]').forEach(function (r) {
     r.addEventListener('change', function () { if (r.checked) { key = r.value; render(); } });
   });
@@ -699,14 +711,14 @@ if (parent !== window) {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback);
     else fallback();
   }
-  document.getElementById('btn-copy-link').addEventListener('click', function () { copy(url, this); });
-  document.getElementById('btn-copy-msg').addEventListener('click', function () { copy(full, this); });
+  document.getElementById('btn-copy-link').addEventListener('click', function () { track('link', 'copy'); copy(linkUrl, this); });
+  document.getElementById('btn-copy-msg').addEventListener('click', function () { track(key, 'copy'); copy(full, this); });
 
   if (navigator.share) {
     var more = document.getElementById('btn-more');
     more.hidden = false;
     more.addEventListener('click', function () {
-      navigator.share({ title: document.title, text: TEMPLATES[key], url: url }).catch(function () {});
+      track(key, 'share'); navigator.share({ title: document.title, text: TEMPLATES[key], url: buildUrl(key, 'share') }).catch(function () {});
     });
   }
 })();

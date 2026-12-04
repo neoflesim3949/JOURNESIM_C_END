@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>開春登機祭 活動後台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* VOICE work：主辦單位後台，給老闆看效益
+   IDEA 機場出發看板：大數字＋航班式排名表，沿用遊戲中心的海藍／陽光黃
+   PICTURE 每週新會員柱狀＋營收折線，放在第一屏
+   COLOUR 沙色底、海藍主色、陽光黃強調、珊瑚紅示警
+   TYPE Bebas Neue 數字 + Noto Sans TC
+   LAYOUT 標題列 → 五張效益卡 → 主圖與漏斗並排 → 其他效益 → 推薦排名 → 獎項成本；手機全部單欄 */
+:root{color-scheme:light;--sea:#0B4F6C;--sea2:#0E7490;--teal:#14B8C4;--sun:#FFD23F;--coral:#F2545B;--sand:#FFF6E5;--card:#fff;--ink:#10232E;--muted:#4A5B66;--line:#E9DFCB;--ok:#0F8A5F}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sand);color:var(--ink);font:400 15px/1.6 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+.num{font-family:'Bebas Neue','Noto Sans TC',sans-serif;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:linear-gradient(180deg,#0A3F57,#0E7490);color:#fff;padding-block:20px 64px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.back{display:inline-flex;align-items:center;color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 15px;min-height:40px}
+.demo{display:inline-block;background:var(--sun);color:var(--ink);font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:900;margin:18px 0 6px;letter-spacing:-.01em}
+.lead{margin:0;opacity:.9;font-size:15px}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-top:16px;font-size:14px}
+.prog div{display:flex;flex-direction:column;gap:5px}
+.prog i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.prog u{display:block;height:100%;background:var(--sun)}
+.main{margin-top:-44px;padding-bottom:40px}
+.main.flat{margin-top:0;padding-top:22px}.top.flat{padding-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.k{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 #E4D9C3}
+.k b{display:block;font-size:14px;font-weight:700;color:var(--muted)}
+.k .num{font-size:40px;line-height:1.1;color:var(--sea);display:block;white-space:nowrap}
+.k small{font-size:13px;color:var(--muted)}
+.up{color:var(--ok);font-weight:700}
+.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}
+.tabs button{flex:0 0 auto}
+.hl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.hl li{border-bottom:1px solid var(--line)}
+.hl button{font:inherit;width:100%;display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:10px 2px;cursor:pointer;color:var(--ink);min-height:44px}
+.hl button:hover{background:var(--sand)}
+.hl b{color:var(--sea2);font-size:14px}.hl span{font-size:14px}.hl i{font-style:normal;color:var(--muted)}
+.heat td,.heat th{text-align:center;font-size:13px;padding:6px 4px}
+#heat td.h{color:#fff;font-weight:700}
+@media(max-width:700px){.hl{grid-template-columns:minmax(0,1fr)}}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.mrow .sub{margin:0}
+#mdlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(10,36,52,.35);color:var(--ink)}
+#mdlg::backdrop{background:rgba(10,63,87,.45)}
+#mdf{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+#mdf>label,.mg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.mg .wide{grid-column:1/-1}
+#mdf input,#mdf select{font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-height:42px;width:100%}
+.mh{display:flex;justify-content:space-between;align-items:center}.mh h2{margin:0;font-size:20px;font-weight:900}
+.mx{font:inherit;font-size:24px;line-height:1;border:0;background:var(--sand);border-radius:50%;width:38px;height:38px;cursor:pointer}
+.merr{margin:0;background:#FFE9E6;color:#8A1F17;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+.toast2{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9}
+@media(max-width:600px){.mg{grid-template-columns:minmax(0,1fr)}}
+.clx{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.clx b{color:var(--ink)}
+.cbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.cbar i{display:block;height:100%}
+.cl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 18px;font-size:14px}
+.cl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:6px}
+.cl li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);margin-top:5px}
+.cl small{display:block;color:var(--muted);font-size:12px}
+.cl span:last-child{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;text-align:right}
+.cl em{font-style:normal;display:block;color:var(--muted);font-weight:400;font-size:12px}
+@media(max-width:1000px){.cl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cl{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;position:relative}
+.tabs button[aria-selected=true]{background:#fff;color:var(--sea)}
+.tabs .dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;align-items:end;margin:10px 0 4px;padding:12px;background:var(--sand);border-radius:14px}
+.frm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.frm .wide{grid-column:span 2}
+.srule{margin:14px 0 0;padding-left:1.2em;font-size:14px;line-height:1.7;color:var(--muted)}.srule b{color:var(--ink,#0B2533)}
+.sline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:16px;font-size:13px}.sline div{border-top:4px solid var(--line);padding:8px 8px 0 0}.sline div.on{border-color:var(--teal)}.sline b{display:block;font-size:14px}
+@media(max-width:600px){.sline{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}}
+.frm input,.frm select,#camp,#scamp{font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-height:42px;width:100%}
+#camp,#scamp{width:auto;min-width:12em}
+#sf{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.act{display:flex;gap:8px}
+.btn1,.btn2{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:8px 16px;min-height:42px;cursor:pointer;white-space:nowrap}
+.btn1{background:var(--sea);color:#fff;border:0}
+.btn2{background:#fff;color:var(--sea);border:1.5px solid var(--line)}
+.btn1:focus-visible,.btn2:focus-visible,.tabs button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.xb{font:inherit;font-size:13px;border:0;background:none;color:var(--sea2);cursor:pointer;padding:4px 6px;text-decoration:underline}
+.xb.del{color:var(--coral)}
+.scroll.flat{box-shadow:none;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.sumrow{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.sumrow b{color:var(--ink)}
+.warn{margin:10px 0 0;background:#FFE9E6;color:#8A1F17;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+@media(max-width:600px){.frm .wide{grid-column:auto}.frm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.panel{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 4px 0 #E4D9C3}
+.panel h2{font-size:18px;margin:0 0 2px;font-weight:900}
+.panel .sub{margin:0 0 10px;color:var(--muted);font-size:13px}
+.fig{position:relative;height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wk3{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.wkf{height:300px}
+.wtot{text-align:right;display:flex;flex-direction:column;line-height:1.15}.wtot small{color:var(--muted);font-size:12px}.wtot b{font-size:28px;color:var(--sea)}
+.lgx{color:var(--muted)}.lgx::before{display:none!important}
+.wctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px;padding:12px 16px}
+.wrng{flex:1 1 320px;min-width:0}.wrng label{font-size:13px;color:var(--muted)}.wrng label b{color:var(--ink,#0B2533)}
+.dual{position:relative;height:30px}.dual::before{content:"";position:absolute;left:0;right:0;top:13px;height:5px;border-radius:3px;background:var(--line)}
+.dual i{position:absolute;top:13px;height:5px;border-radius:3px;background:var(--teal)}
+.dual input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:30px}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--sea);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--sea);cursor:grab}
+.dual input::-moz-range-track{background:none}
+.wq{display:flex;gap:6px;flex-wrap:wrap}.wq button{font:inherit;font-size:13px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;min-height:34px}.wq button[aria-pressed=true]{border-color:var(--sea);color:var(--sea);font-weight:700}
+@media(max-width:600px){.wkf{height:260px}.wtot b{font-size:22px}.wtot{text-align:left;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}}
+svg text{font:13px 'Noto Sans TC',sans-serif;fill:var(--muted)}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.fn{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.fn li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.fn i{display:block;height:22px;border-radius:6px;background:var(--teal)}
+.fn em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+.fn .num{font-size:20px;color:var(--ink)}
+.ttp{margin-top:12px}.ttp .sh{margin-bottom:4px}
+.ttpg{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:18px;align-items:start}
+.ttpk{display:grid;gap:10px}
+.ttpk div{border-left:4px solid var(--teal);padding:2px 0 2px 12px}
+.ttpk div.hl{border-color:var(--sun)}
+.ttpk b{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.ttpk .num{font-size:34px;line-height:1.1;color:var(--sea)}
+.ttpk small{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ttpg{grid-template-columns:minmax(0,1fr)}.ttpk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ty{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 #E4D9C3;border-top:6px solid var(--c)}
+.ty h3{margin:0;font-size:16px;font-weight:900}
+.ty .num{font-size:38px;line-height:1.1;color:var(--ink);display:block}
+.ty p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.ty .sh2{display:block;height:8px;border-radius:5px;background:var(--line);margin:8px 0 4px;overflow:hidden}.ty .sh2 i{display:block;height:100%;background:var(--c)}
+.chs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.chs li{display:grid;grid-template-columns:5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.chs .bar2{display:flex;height:28px;border-radius:7px;overflow:hidden;background:var(--sand)}
+.chs .bar2 i{display:block;height:100%;color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:28px;text-align:center;overflow:hidden;white-space:nowrap}
+.chs b{font-size:15px}.chs .tot{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#srct td:nth-child(2){white-space:nowrap}
+#tplt td:first-child{min-width:12em}#nxt td:first-child{white-space:nowrap}
+@media(max-width:1000px){#tplsec .grid2{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:700px){.chs .bar2 i{font-size:0}.types{grid-template-columns:minmax(0,1fr)}.chs li{grid-template-columns:4em minmax(0,1fr) 5.5em}}
+.more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.more.mtop{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:0;margin-bottom:12px}
+@media(max-width:600px){.more.mtop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.more.mtop .m p{font-size:12px}}
+.m{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 #E4D9C3}
+.m h3{font-size:15px;margin:0;font-weight:900}
+.m .num{font-size:32px;color:var(--sea2);line-height:1.15;display:block}
+.m p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.gb{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:13px}.gb li{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.6em;gap:8px;align-items:center}.gb li>div{display:flex;flex-direction:column;gap:3px}.gb i{display:block;height:9px;border-radius:5px}.gb span:last-child{text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}.gb small{color:var(--muted)}
+.hb{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.hb li{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.2em;gap:6px;align-items:center}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--sun)}
+.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sec{margin-top:22px}
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:8px}
+.sh h2{font-size:22px;margin:0;font-weight:900}
+.sh p{margin:0;color:var(--muted);font-size:13px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl input{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;width:13em;background:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff;font-weight:700}
+.scroll{overflow-x:auto;background:var(--card);border-radius:18px;box-shadow:0 4px 0 #E4D9C3}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--sea);color:#fff;font-weight:700;text-align:left;padding:10px 12px;white-space:nowrap}
+th.n,td.n{text-align:right}
+th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+th button::after{content:" ↕";opacity:.5}
+th button[data-on]::after{content:" ↓";opacity:1}
+td{padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.n{white-space:nowrap}
+tbody tr:hover td{background:#FFFBF2}
+.rk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sand);font-weight:900;font-size:13px}
+tr.t1 .rk{background:var(--sun)}tr.t2 .rk{background:#E3E8EC}tr.t3 .rk{background:#F4D2B5}
+.who small{display:block;color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:#E6F6F8;color:var(--sea2)}
+.tag.kc{background:#FFF1C2;color:#7A5A00}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 12px;font-size:13px;color:var(--muted)}
+.pager button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:34px}
+.notes{margin-top:14px;font-size:13px;color:var(--muted)}
+.notes li{margin:3px 0}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.k .num{font-size:32px}.more{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 6px}.hide-s{display:none}.ctl input{width:100%}.ctl{width:100%}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+ <div class="bar"><a class="back" href="#home" id="goback">← 回遊戲中心</a><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="demo" id="stat"></span><span class="demo">示範資料｜假設今天 2027/1/14</span></span></div>
+ <h1>開春登機祭 活動後台</h1>
+ <p class="lead" id="headline"></p>
+ <div class="prog" id="prog"></div>
+ <div class="tabs" role="tablist"><button role="tab" data-v="ov" aria-selected="true">總覽</button><button role="tab" data-v="cv" aria-selected="false">轉化分析</button><button role="tab" data-v="roi" aria-selected="false">效益分析</button><button role="tab" data-v="traffic" aria-selected="false">來源分析</button><button role="tab" data-v="copy" aria-selected="false">文案分析</button><button role="tab" data-v="line" aria-selected="false">LINE 分析</button><button role="tab" data-v="ref" aria-selected="false">推薦人分析</button><button role="tab" data-v="prize" aria-selected="false">遊戲與獎項</button><button role="tab" data-v="lead" aria-selected="false">問卷分析</button><button role="tab" data-v="set" aria-selected="false">活動設定</button><button role="tab" data-v="inp" aria-selected="false">成本與 LINE 回填<span class="dot" id="due" hidden></span></button></div>
+</div></header>
+
+<main class="main band" id="v-dash"><div class="wrap">
+ <section class="kpis" id="kpis" aria-label="主要效益" data-t="ov"></section>
+ <section class="panel" data-t="ov" style="margin-top:12px"><h2>各分頁重點</h2><p class="sub">點一列直接看該分頁</p><ul class="hl" id="hl"></ul></section>
+ <section class="panel" data-t="roi" id="nxp" style="margin-top:12px"><div class="sh" style="margin-bottom:6px"><div><h2>轉往下一個活動</h2><p class="sub" style="margin:0">本活動結束前就去玩下一個活動的人。從他第一次玩下一個活動那一刻起，他之後的訂單、推薦帶人與業績都改算給下一個活動，不再計入本活動</p></div><span class="tag" style="background:#FFF6E5">示範：假設「春假出遊祭」1/5 開跑</span></div>
+  <div class="more mtop" id="nxk" style="margin-top:6px"></div>
+  <div class="scroll" style="margin-top:12px"><table id="nxt"><thead><tr><th>這些人的</th><th class="n">轉出前（算本活動）</th><th class="n">轉出後（算下一個活動）</th><th class="n">本活動保留比例</th></tr></thead><tbody></tbody></table></div>
+  <p class="sub" style="margin-top:8px">上方總覽、效益與推薦排名的數字都已只計轉出前的部分。</p></section>
+ <section class="panel" style="margin-top:12px" id="costp" data-t="roi"><div class="sh" style="margin-bottom:6px"><div><h2>活動總成本組成</h2><p class="sub" style="margin:0">獎項與券只算已兌換；只算這次活動新增的支出；聯盟制度的佣金與點數、金流手續費本來就存在，列在下方參考，不計入</p></div><b class="num" style="font-size:30px;color:var(--sea)" id="costt"></b></div>
+  <div class="cbar" id="cbar"></div><ul class="cl" id="cl"></ul><p class="clx" id="clx"></p>
+  <div class="mrow"><button class="btn1" id="mopen" type="button">＋ 手動填入</button><span class="sub" id="mlast"></span><button class="xb" id="mgo" type="button">查看全部手動紀錄</button></div></section>
+ <dialog id="mdlg" aria-labelledby="mdt"><form id="mdf" method="dialog">
+  <div class="mh"><h2 id="mdt">手動填入</h2><button class="mx" type="button" id="mclose" aria-label="關閉">×</button></div>
+  <div class="seg" role="group" aria-label="填入項目" id="mkind"><button type="button" data-k="cost" aria-pressed="true">預算外成本</button><button type="button" data-k="line" aria-pressed="false">LINE 月底數字</button></div>
+  <label>活動<select id="mc"></select></label>
+  <div id="mk-cost" class="mg">
+   <label>月份<input id="mm" type="month"></label>
+   <label>類別<select id="mcat"><option>廣告投放</option><option>KOL／KOC 合作</option><option>素材製作</option><option>獎項採購</option><option>其他</option></select></label>
+   <label>渠道<select id="mch"><option>LINE</option><option>IG</option><option>FB</option><option>Google</option><option>其他</option></select></label>
+   <label>金額（NT$，未稅）<input id="mamt" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 50000"></label>
+   <label class="wide">備註<input id="mnote" maxlength="60" placeholder="例如：IG 限動 1 月檔期"></label>
+  </div>
+  <div id="mk-line" class="mg" hidden>
+   <label>月份<input id="mlm" type="month"></label>
+   <label>好友總數<input id="mlt" type="number" min="0" step="1" inputmode="numeric"></label>
+   <label>封鎖總數<input id="mlb" type="number" min="0" step="1" inputmode="numeric"></label>
+   <p class="sub wide" style="margin:0">來源：LINE Official Account Manager › 分析 › 好友。同月份再填會覆蓋。</p>
+  </div>
+  <p class="merr" id="merr" role="alert" hidden></p>
+  <div class="act" style="justify-content:flex-end"><button type="button" class="btn2" id="mcancel">取消</button><button type="submit" class="btn1" id="msave">儲存並重新計算</button></div>
+ </form></dialog>
+
+ <div data-t="ov" style="margin-top:12px">
+  <div class="panel wctl"><div class="seg" role="group" aria-label="單位" id="wgr"><button data-g="d" aria-pressed="false">日</button><button data-g="w" aria-pressed="true">週</button></div>
+   <div class="wrng"><label>區間 <b id="wlab"></b></label><div class="dual"><i id="wfill"></i><input type="range" id="wa" aria-label="開始" min="0" value="0"><input type="range" id="wb" aria-label="結束" min="0" value="0"></div></div>
+   <div class="wq" id="wq"></div></div>
+  <div class="wk3">
+   <section class="panel"><div class="sh" style="margin-bottom:2px"><div><h2>新會員</h2><p class="sub" style="margin:0">首次綁定 FLESIM LINE 的會員</p></div><div class="wtot"><small>區間結束時累計</small><b class="num" id="wk-m-t"></b><small id="wk-m-g"></small></div></div><div class="fig wkf" id="wk-m"></div><div class="lg"><span style="--c:var(--teal)">累計（左軸）</span><span style="--c:var(--sea)" class="wl">每期新增（右軸）</span><span class="lgx">柱頂＝累計與比上一期增加幾 %；線上數字＝當期新增</span></div></section>
+   <section class="panel"><div class="sh" style="margin-bottom:2px"><div><h2>新增 LINE 好友</h2><p class="sub" style="margin:0">加入官方帳號的人，含只加好友、沒綁定的</p></div><div class="wtot"><small>區間結束時累計</small><b class="num" id="wk-l-t"></b><small id="wk-l-g"></small></div></div><div class="fig wkf" id="wk-l"></div><div class="lg"><span style="--c:#E0A800">累計（左軸）</span><span style="--c:var(--sea)" class="wl">每期新增（右軸）</span><span class="lgx">柱頂＝累計與比上一期增加幾 %；線上數字＝當期新增</span></div></section>
+   <section class="panel"><div class="sh" style="margin-bottom:2px"><div><h2>活動營收</h2><p class="sub" style="margin:0">活動參加者的訂單實收（折抵後）</p></div><div class="wtot"><small>區間結束時累計</small><b class="num" id="wk-r-t"></b><small id="wk-r-g"></small></div></div><div class="fig wkf" id="wk-r"></div><div class="lg"><span style="--c:var(--coral)">累計（左軸）</span><span style="--c:var(--sea)" class="wl">每期營收（右軸）</span><span class="lgx">柱頂＝累計與比上一期增加幾 %；線上數字＝當期新增</span></div></section>
+  </div>
+ </div>
+ <section class="panel" data-t="cv" style="margin-top:12px"><h2>轉換漏斗</h2><p class="sub">以新會員為基準；層與層之間是上一步到下一步的轉換率</p><div class="fig" id="fn" style="height:310px;max-width:760px;margin:0 auto"></div></section>
+ <div class="more" id="more-cv" data-t="cv"></div>
+
+ <section class="panel ttp" data-t="cv"><div class="sh"><div><h2>綁定到首購</h2><p class="sub">從綁定 LINE 那天算起，到第一筆訂單付款完成。人次圖依「綁定後第幾個月首購」分組</p></div></div>
+  <div class="ttpg"><div class="ttpk" id="ttpk"></div><div><div class="fig" id="ttp" style="height:260px"></div><p class="sub" style="margin-top:6px">人次圖為示範情境：活動結束後再追蹤 6 個月；正式上線依實際資料逐月累積。</p></div></div></section>
+
+ <section class="sec" id="src" data-t="traffic"><div class="sh"><div><h2>來源歸因</h2><p>依新會員綁定 LINE 時那一次造訪的來源計算；首購與營收跟著該會員</p></div>
+   <div class="seg" role="group" aria-label="指標" id="srcm"><button data-m="n" aria-pressed="true">新會員</button><button data-m="f" aria-pressed="false">首購人數</button><button data-m="r" aria-pressed="false">首購率</button><button data-m="v" aria-pressed="false">首購營收</button></div></div>
+  <div class="types" id="types"></div>
+  <div class="panel" style="margin-top:12px"><h2>各渠道來源</h2><p class="sub" id="chsub"></p><div class="lg" style="margin:0 0 10px" id="chlg"></div><ul class="chs" id="chs"></ul></div>
+  <div class="scroll" style="margin-top:12px"><table id="srct"><thead><tr><th>渠道</th><th>來源</th><th class="n">新會員</th><th class="n">首購人數</th><th class="n">首購率</th><th class="n">首購營收</th><th class="n">廣告費</th><th class="n">每位新會員廣告成本</th></tr></thead><tbody></tbody></table></div>
+ </section>
+
+ <section class="sec" id="tplsec" data-t="copy"><div class="sh"><div><h2>分享文案成效</h2><p>會員從活動頁分享時選的文案（或只複製連結），由連結上的 utm_content 判斷；發送方式看 ch</p></div>
+   <div class="seg" role="group" aria-label="排序" id="tpls"><button data-s="nm" aria-pressed="true">新會員</button><button data-s="cv" aria-pressed="false">點擊→綁定率</button><button data-s="per" aria-pressed="false">每次分享帶來</button></div></div>
+  <div class="grid2" style="margin-top:0;grid-template-columns:minmax(0,3fr) minmax(0,1fr)"><div class="scroll"><table id="tplt"><thead><tr><th>文案</th><th class="n">分享次數</th><th class="n">連結點擊</th><th class="n">新會員</th><th class="n">點擊→綁定</th><th class="n">首購</th><th class="n">首購率</th><th class="n">每次分享帶來新會員</th></tr></thead><tbody></tbody></table></div>
+  <div class="panel"><h2>發送方式</h2><p class="sub">全部分享次數依按下的按鈕分</p><ul class="hb" id="via" style="gap:9px"></ul><p class="sub" id="tplnote" style="margin-top:12px"></p></div></div>
+ </section>
+
+ <section class="sec" data-t="copy"><div class="sh"><div><h2>文案 × 發送方式</h2><p>每格是該組合帶來的新會員；顏色越深越多。用來決定哪個按鈕預設帶哪段文案</p></div></div>
+  <div class="scroll"><table id="tplx"><thead><tr><th>文案</th><th class="n">LINE</th><th class="n">簡訊</th><th class="n">系統分享（IG 等）</th><th class="n">複製</th><th class="n">合計</th></tr></thead><tbody></tbody></table></div></section>
+
+ <div class="more" id="more-roi" data-t="roi"></div>
+
+ <section class="sec" data-t="line"><div class="sh"><div><h2>LINE 官方帳號好友</h2><p>依每月月底回填的好友總數與封鎖總數；第一個月是活動前基準</p></div><button class="btn2" type="button" id="lgo">回填 LINE 數字</button></div>
+  <div class="more" id="more-line"></div>
+  <div class="panel" style="margin-top:12px"><h2>每月有效好友與封鎖率</h2><p class="sub">有效好友＝好友總數－封鎖總數</p><div class="fig" id="lch" style="height:260px"></div><div class="lg"><span style="--c:var(--teal)">有效好友</span><span style="--c:var(--coral)">封鎖率</span></div></div>
+  <div class="panel" style="margin-top:12px"><h2>從 LINE 渠道進來的新會員</h2><p class="sub" id="lsrcs"></p><ul class="chs" id="lsrc"></ul></div>
+ </section>
+
+ <div class="more" id="more-ref"></div>
+
+ <section class="sec" data-t="prize"><div class="sh"><div><h2>哪款遊戲最多人玩</h2><p>結果共用同一獎池，選哪款不影響中獎，所以差異純粹是喜好。一人可玩多款，各款玩家數加總會大於玩過遊戲的人數</p></div>
+   <div class="seg" role="group" aria-label="排序" id="gms"><button data-s="u" aria-pressed="true">玩家數</button><button data-s="p" aria-pressed="false">遊玩次數</button><button data-s="pp" aria-pressed="false">人均次數</button><button data-s="fr" aria-pressed="false">首購率</button></div></div>
+  <div class="grid2" style="margin-top:0"><div class="panel"><h2>玩家數與遊玩次數</h2><p class="sub">黃條＝玩家數；藍條＝遊玩次數</p><ul class="gb" id="games"></ul></div><div class="more" id="more-prize" style="margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+  <div class="scroll" style="margin-top:12px"><table id="gmt"><thead><tr><th>遊戲</th><th class="n">玩家數</th><th class="n">玩家占比</th><th class="n">遊玩次數</th><th class="n">人均次數</th><th class="n">平均每局</th><th class="n">隔天再玩</th><th class="n">玩家首購率</th><th class="n">第一款就選它</th></tr></thead><tbody></tbody></table></div>
+  <p class="sub" id="gmnote" style="margin-top:10px"></p></section>
+
+ <section class="sec" data-t="lead"><div class="sh"><div><h2>問卷分析</h2><p>兩題：「下次最想去哪」「預計幾月出發」。看什麼時候該推哪個國家，以及填完的人有沒有真的買</p></div></div>
+  <div class="grid2" style="margin-top:0"><div class="panel"><h2>想去哪</h2><ul class="hb" id="dest" style="gap:9px"></ul></div><div class="panel"><h2>預計幾月出發</h2><div class="fig" id="mon" style="height:230px"></div></div></div>
+  <div class="panel" style="margin-top:12px"><h2>目的地 × 出發月份</h2><p class="sub">顏色越深人數越多；建議在出發前 2～4 週推播對應國家的方案</p><div class="scroll flat"><table id="heat"></table></div></div>
+  <div class="more" id="more-lead"></div>
+  <div class="panel" style="margin-top:12px"><h2>各目的地填寫與購買</h2><p class="sub">「買了同一國」＝首購的方案國家和問卷填的一樣；「60 天內出發」是可以馬上推播的名單</p><div class="scroll flat"><table id="dtt"><thead><tr><th>目的地</th><th class="n">填寫人數</th><th class="n">已首購</th><th class="n">首購率</th><th class="n">買了同一國</th><th class="n">60 天內出發</th><th class="n">建議推播日</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="grid2"><div class="panel"><h2>選「其他」時填的國家</h2><p class="sub">前 8 名；人數夠多就該升格成選項或上架方案</p><ul class="hb" id="oth" style="gap:9px"></ul></div>
+  <div class="panel"><h2>問卷完成率</h2><p class="sub">看到問卷 → 選了第一題 → 送出</p><ul class="hb" id="svfn" style="gap:12px"></ul><p class="sub" id="svnote" style="margin-top:12px"></p></div></div>
+ </section>
+
+ <section class="sec" data-t="ref">
+  <div class="sh"><div><h2>推薦排名</h2><p>推薦數量＝經本人推薦連結成為其推薦對象的人數；產生業績＝推薦對象訂單實收（依三重歸因計入本人的部分）</p></div>
+   <div class="ctl"><input id="q" type="search" placeholder="搜尋名稱或會員編號" aria-label="搜尋會員"><div class="seg" role="group" aria-label="身分篩選"><button data-f="all" aria-pressed="true">全部</button><button data-f="koc" aria-pressed="false">分佣會員</button><button data-f="gen" aria-pressed="false">一般會員</button></div></div></div>
+  <div class="scroll"><table id="rank"><thead><tr><th>排名</th><th>會員</th><th class="n"><button data-s="refs">推薦數量</button></th><th class="n"><button data-s="m1">產生業績（過去一個月）</button></th><th class="n"><button data-s="y1">產生業績（過去一年）</button></th><th class="n hide-s">遊戲次數取得</th></tr></thead><tbody></tbody></table>
+  <div class="pager"><span id="pinfo"></span><button id="prev">上一頁</button><button id="next">下一頁</button></div></div>
+ </section>
+
+ <section class="sec" data-t="prize"><div class="sh"><h2>獎項發放與成本</h2><p>成本只算已兌換的部分；機票與貴賓室於實際使用後計入</p></div>
+  <div class="scroll"><table id="prz"><thead><tr><th>等級</th><th>獎項</th><th class="n">已送出／總數</th><th class="n">已兌換</th><th class="n">兌換率</th><th class="n">已實現成本</th></tr></thead><tbody></tbody></table></div>
+  <ul class="notes">
+   <li>正式上線後，數字由後端每小時更新；名稱與會員編號在後端先遮蔽再送到頁面。</li>
+   <li>活動營收只計活動參加者在活動期間的訂單，退款與售後單卡排除。</li>
+  </ul>
+ </section>
+</div></main>
+
+<main class="main band" id="v-set" hidden><div class="wrap">
+ <section class="panel"><div class="sh"><div><h2>活動設定</h2><p class="sub" style="margin:0">每個活動各自設定；時間到後台自動停止計算，不用手動關</p></div><div class="ctl"><select id="scamp" aria-label="選擇活動"></select></div></div>
+  <form id="sf" class="frm">
+   <label>活動開始<input id="s-start" type="datetime-local" required></label>
+   <label>活動截止<input id="s-end" type="datetime-local" required></label>
+   <label>歸因結算<input id="s-settle" type="datetime-local" required></label>
+   <label>新會員目標（人）<input id="s-gn" type="number" min="1" step="1" required inputmode="numeric"></label>
+   <label>新增 LINE 好友目標（人）<input id="s-gl" type="number" min="1" step="1" required inputmode="numeric"></label>
+   <div class="act"><button class="btn1">儲存設定</button><button type="button" class="btn2" id="sdef">恢復預設</button></div>
+  </form>
+  <p class="warn" id="serr" hidden></p>
+  <ul class="srule">
+   <li><b>活動截止</b>：過了這個時間就不能再玩、不能再拿次數；後台停止累計新會員、新增 LINE 好友、遊玩次數與邀請。</li>
+   <li><b>歸因結算</b>：截止後到這個時間之前，活動參加者的訂單、推薦帶人與推薦業績仍算本活動（用來收尾晚下單的人）；過了就凍結所有數字，報表不再變動。建議截止後 30 天。</li>
+   <li>參加者若先去玩了下一個活動，從那一刻起就改算下一個活動，不必等結算時間（見效益分析「轉往下一個活動」）。</li>
+   <li>目標用在後台上方的進度條。</li>
+  </ul>
+  <div class="sline" id="stl"></div>
+ </section>
+</div></main>
+
+<main class="main band" id="v-inp" hidden><div class="wrap">
+ <section class="panel"><div class="sh"><div><h2>活動</h2><p class="sub" style="margin:0">每個活動各自記錄成本與 LINE 數字；後台總覽目前只接「開春登機祭」的遊戲資料</p></div>
+  <div class="ctl"><select id="camp" aria-label="選擇活動"></select><button class="btn2" id="newc">新增活動</button></div></div>
+  <form id="cf" class="frm" hidden><label>活動名稱<input id="cn" required maxlength="30" placeholder="例如：暑假出國季"></label><label>開始月份<input id="cs" type="month" required></label><label>結束月份<input id="ce" type="month" required></label><div class="act"><button class="btn1">建立</button><button type="button" class="btn2" id="cfx">取消</button></div></form>
+  <p class="warn" id="lineDue" hidden></p>
+ </section>
+
+ <section class="panel" style="margin-top:12px"><div class="sh"><div><h2>預算外成本</h2><p class="sub" style="margin:0">獎項、折抵券、佣金與點數由系統自動計算；這裡輸入系統算不到的支出，例如廣告投放、KOL 合作、素材製作</p></div><b class="num" style="font-size:28px;color:var(--sea)" id="ctot"></b></div>
+  <form id="xf" class="frm"><label>月份<input id="xm" type="month" required></label><label>類別<select id="xc"><option>廣告投放</option><option>KOL／KOC 合作</option><option>素材製作</option><option>獎項採購</option><option>其他</option></select></label><label>渠道<select id="xh"><option>LINE</option><option>IG</option><option>FB</option><option>Google</option><option>其他</option></select></label><label>金額（NT$，未稅）<input id="xa" type="number" min="1" step="1" required inputmode="numeric"></label><label class="wide">備註<input id="xn" maxlength="60" placeholder="例如：LINE LAP 12 月檔期"></label><div class="act"><button class="btn1" id="xsave">新增</button><button type="button" class="btn2" id="xcancel" hidden>取消編輯</button></div></form>
+  <div class="sumrow" id="csum"></div>
+  <div class="scroll flat"><table id="xt"><thead><tr><th>月份</th><th>類別</th><th>渠道</th><th class="n">金額</th><th>備註</th><th></th></tr></thead><tbody></tbody></table></div>
+ </section>
+
+ <section class="panel" style="margin-top:12px"><div class="sh"><div><h2>LINE 官方帳號月底回填</h2><p class="sub" style="margin:0">每月 1 日回填上個月月底的數字。來源：LINE Official Account Manager › 分析 › 好友。第一筆是活動前的基準月</p></div></div>
+  <form id="lf" class="frm"><label>月份<input id="lm" type="month" required></label><label>好友總數<input id="lt" type="number" min="0" step="1" required inputmode="numeric"></label><label>封鎖總數<input id="lb" type="number" min="0" step="1" required inputmode="numeric"></label><div class="act"><button class="btn1">儲存</button></div></form>
+  <p class="sub" style="margin-top:6px">同一個月份再儲存一次會覆蓋原本的數字。</p>
+  <div class="scroll flat"><table id="lt2"><thead><tr><th>月份</th><th class="n">好友總數</th><th class="n">封鎖總數</th><th class="n">有效好友</th><th class="n">較上月淨增</th><th class="n">封鎖率</th><th></th></tr></thead><tbody></tbody></table></div>
+ </section>
+ <ul class="notes"><li>示範版的輸入只存在這台裝置的瀏覽器；正式上線要存到後端，並只開放給主辦單位帳號，保留誰在何時改了什麼。</li><li>回到「效益總覽」時，成本、每位新會員成本、營收／成本、各渠道廣告成本、LINE 好友淨增與封鎖率會用這裡的數字重新計算。</li><li><button class="btn2" id="reset" type="button">恢復示範資料</button></li></ul>
+</div></main>
+
+<script>
+// ===== 手動輸入資料（示範版存在瀏覽器；正式上線改存後端）=====
+var ADM=(function(){var KEY='adm-data-v1';
+ var SEED={cur:'spring27',camps:[{id:'spring27',name:'開春登機祭',start:'2026-12',end:'2027-03'}],
+  costs:{spring27:[
+   {id:1,m:'2026-12',c:'廣告投放',h:'LINE',a:90000,n:'LINE LAP 好友募集'},{id:2,m:'2026-12',c:'廣告投放',h:'IG',a:196000,n:'限動與 Reels'},{id:3,m:'2026-12',c:'廣告投放',h:'FB',a:232000,n:'動態廣告'},{id:4,m:'2026-12',c:'廣告投放',h:'Google',a:120000,n:'搜尋與聯播網'},
+   {id:5,m:'2027-01',c:'廣告投放',h:'LINE',a:78000,n:'LINE LAP 好友募集'},{id:6,m:'2027-01',c:'廣告投放',h:'IG',a:190000,n:'限動與 Reels'},{id:7,m:'2027-01',c:'廣告投放',h:'FB',a:220000,n:'動態廣告'},{id:8,m:'2027-01',c:'廣告投放',h:'Google',a:117600,n:'搜尋與聯播網'},
+   {id:9,m:'2026-12',c:'KOL／KOC 合作',h:'IG',a:60000,n:'旅遊 KOL 開箱 3 則'},{id:10,m:'2026-12',c:'素材製作',h:'其他',a:35000,n:'活動主視覺與短影音'}]},
+  line:{spring27:[{m:'2026-11',t:52300,b:3100},{m:'2026-12',t:70140,b:4380},{m:'2027-01',t:84600,b:5530}]}};
+ var d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!d||!Array.isArray(d.camps)||!d.camps.length)d=JSON.parse(JSON.stringify(SEED));
+ return{d:d,save:function(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},reset:function(){try{localStorage.removeItem(KEY)}catch(e){}},
+  cfg:function(id){var c=null;for(var i=0;i<d.camps.length;i++)if(d.camps[i].id===id)c=d.camps[i];c=c||d.camps[0];
+   var last=function(m){var a=m.split('-');var dd=new Date(+a[0],+a[1],0);return m+'-'+String(dd.getDate()).padStart(2,'0')+'T23:59'};
+   var def=c.id==='spring27'?{startAt:'2026-12-01T00:00',endAt:'2027-03-31T23:59',settleAt:'2027-04-30T23:59'}:{startAt:c.start+'-01T00:00',endAt:last(c.end),settleAt:(function(){var e=new Date(last(c.end));e.setDate(e.getDate()+30);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')+'T23:59'})()};
+   def.goalNew=10000;def.goalLine=10000;var o={};for(var k in def)o[k]=(c.set&&c.set[k]!=null&&c.set[k]!=='')?c.set[k]:def[k];return o},
+  costs:function(c){return(d.costs[c]||[]).filter(function(x){return x&&+x.a>0})},line:function(c){return(d.line[c]||[]).filter(function(x){return x&&x.m}).slice().sort(function(a,b){return a.m<b.m?-1:1})}};
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const nt=n=>'NT$'+fmt(n);
+const wan=n=>n>=10000?(n/10000).toFixed(n>=1e6?0:1)+' 萬':fmt(n);
+const maskName=n=>{const a=[...String(n).trim()];return a.length===0?'':a.length===1?'○'+a[0]+'○':a.length===2?a[0]+'○○○'+a[1]:a[0]+'○'.repeat(Math.min(a.length-2,5))+a[a.length-1]};
+const maskNo=n=>{const v=String(n);const h=Math.floor((v.length-4)/2);return v.slice(0,h)+'○○○○'+v.slice(h+4)};
+
+// ===== 示範資料（正式上線改由後端提供）=====
+const CFG=ADM.cfg('spring27'),START=new Date(CFG.startAt),END=new Date(CFG.endAt),SETTLE=new Date(CFG.settleAt),DEMO_NOW=new Date(2027,0,14,20,0);
+const POOL=1e6,PLAYED=318640,DATA_DAYS=45;
+const WEEKS0=[{w:'第1週',l:6890,m:6120,r:412000},{w:'第2週',l:6170,m:5480,r:438000},{w:'第3週',l:4880,m:4310,r:401000},{w:'第4週',l:4470,m:3960,r:452000},{w:'第5週',l:5510,m:4870,r:506000},{w:'第6週',l:4390,m:3890,r:489000},{w:'第7週*',l:2960,m:2630,r:286000}];
+// 時間到自動停止計算：截止後不再計新會員與 LINE 好友；歸因結算時間後不再計營收
+const DW=[1.25,1.1,1,.95,.9,.85,.95];
+const DAILY=[];WEEKS0.forEach((wk,wi)=>{const n=Math.min(7,DATA_DAYS-wi*7);if(n<=0)return;const ws=DW.slice(0,n),sm=ws.reduce((a,b)=>a+b,0);
+ ws.forEach((f,k)=>{const d=new Date(START);d.setDate(d.getDate()+wi*7+k);const on=d<=END,st=d<=SETTLE;DAILY.push({w:`${d.getMonth()+1}/${d.getDate()}`,wi,m:on?wk.m*f/sm:0,l:on?wk.l*f/sm:0,r:st?wk.r*f/sm:0,off:!on})})});
+const LAST_ON=DAILY.reduce((a,d,i)=>d.off?a:i,-1);
+const WEEKS=WEEKS0.map((w,i)=>{const ds=DAILY.filter(d=>d.wi===i);return{w:w.w,off:ds.every(d=>d.off),m:ds.reduce((a,d)=>a+d.m,0),l:ds.reduce((a,d)=>a+d.l,0),r:ds.reduce((a,d)=>a+d.r,0)}}).filter((w,i)=>DAILY.some(d=>d.wi===i&&!d.off)||w.r>0);
+const DAYS=Math.ceil((END-START)/864e5),DAY=Math.min(DATA_DAYS,LAST_ON+1,DAYS);
+const STATUS=DEMO_NOW<START?['未開始','#E2E8F0']:DEMO_NOW<=END?['進行中','#D1FAE5']:DEMO_NOW<=SETTLE?['已截止．歸因結算中','#FEF3C7']:['已結算．數字凍結','#E5E7EB'];
+const NEW=WEEKS.reduce((a,x)=>a+x.m,0), REV=WEEKS.reduce((a,x)=>a+x.r,0);
+const F={bind:NEW,survey:Math.round(NEW*.874),play:Math.round(NEW*.931),first:Math.round(NEW*.158),repeat:Math.round(NEW*.031)};
+const OLD_BIND=7160,WAKE=1284,BASE_NEW=9800,INVITES=9850,PLAYERS=NEW+OLD_BIND;
+const AOV_C=742,AOV_N=618,LINE_NET=(()=>{const L=ADM.line('spring27');if(L.length<2)return 0;const a=L[0],b=L[L.length-1];return(b.t-b.b)-(a.t-a.b)})(),BLOCK=(()=>{const L=ADM.line('spring27');const b=L[L.length-1];return b&&b.t?b.b/b.t:0})(),NEW_KOC=146,SALES_FIRST=1612000;
+const DEST=[['日本',41],['韓國',19],['泰國',11],['港澳',9],['歐洲',8],['美國',6],['其他',6]];
+const PRIZES=[{lv:'頭獎',n:'沖繩雙人來回機票',q:1,s:0,u:0,v:20000},{lv:'貳獎',n:'龍騰貴賓室',q:3,s:1,u:0,v:2000},{lv:'參獎',n:'日本 eSIM 折抵券 NT$500',q:20,s:6,u:4,v:500},{lv:'肆獎',n:'NT$150 折抵券',q:350,s:118,u:52,v:150},{lv:'伍獎',n:'NT$100 折抵券',q:1000,s:322,u:141,v:100},{lv:'陸獎',n:'NT$50 折抵券',q:5000,s:1597,u:603,v:50},{lv:'柒獎',n:'NT$30 折抵券',q:10000,s:3184,u:1022,v:30},{lv:'捌獎',n:'NT$10 折抵券',q:30000,s:9561,u:2390,v:10},{lv:'玖獎',n:'NT$5 折抵券',q:200000,s:63720,u:12105,v:5},{lv:'見面禮',n:'NT$50 eSIM 見面禮',q:null,s:NEW,u:6840,v:50}];
+const COST=PRIZES.reduce((a,p)=>a+p.u*p.v,0);
+
+let seed=20261204;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const NAMES=['小芸的旅行日記','Kevin Chen','阿哲','travel_amy','陳美玲','Yuki','王大明','Mia','晴','背包客阿凱','林佳蓉','Ethan','日本控小夏','張志豪','Annie Wu','跳島少女','黃柏翰','Leo','首爾吃貨','吳思穎','Jason Lin','旅人小魚','蔡宜庭','Ken','曼谷慢遊','許家瑋','Grace','鄭雅文','北海道Bob','周子軒','Ivy','楊淑芬','Sean','歐洲背包Joy','謝明哲','Coco','劉怡君','Ray','沖繩迷小安','洪俊傑','Nina','邱詩涵','Max','趙偉成','Tina','葉宗翰','愛旅行的Ruby','蘇建宏','Ben','簡嘉琪'];
+const MEM=NAMES.map((n,i)=>{const koc=i<14||rnd()<.18;const refs=Math.max(1,Math.round((koc?220:40)*Math.pow(rnd(),1.6)+(i<5?120-i*18:0)));const per=380+rnd()*520;const y1=Math.round(refs*per*(1.2+rnd()*1.6)/10)*10;const m1=Math.round(y1*(.12+rnd()*.3)/10)*10;return{name:n,no:String(10200000+Math.floor(rnd()*300000)),koc,refs,m1,y1,plays:refs*5}});
+
+// ===== 頂部 =====
+const PRIZE_GAME=PRIZES.filter(p=>p.lv!=='見面禮').reduce((a,p)=>a+p.u*p.v,0),WELCOME=PRIZES.find(p=>p.lv==='見面禮');
+const AD_SPEND=ADM.costs('spring27').filter(x=>x.c==='廣告投放').reduce((a,x)=>a+(+x.a),0),OTHER_MAN=ADM.costs('spring27').filter(x=>x.c!=='廣告投放').reduce((a,x)=>a+(+x.a),0),REF_REV=1180000,PT_RATE=.6;
+const COSTS=[
+ ['獎項與折抵券','#0B4F6C',PRIZE_GAME,'遊戲送出、已兌換的參獎至玖獎；機票與貴賓室使用後計入'],
+ ['見面禮','#0E7490',WELCOME.u*WELCOME.v,`NT$50 × 已使用 ${fmt(WELCOME.u)} 張`],
+ ['廣告費','#14B8C4',AD_SPEND,'LINE、IG、FB、Google 投放，在「成本與 LINE 回填」輸入'],
+ ['推薦現金佣金','#E8A817',Math.round(REF_REV*.6*.09),'分佣會員 6～15%，依推薦對象訂單實收'],
+ ['每月業績加碼','#F2C14E',8400,'分佣會員當月直推業績達標加發 1～3%'],
+ ['推薦點數回饋','#F2545B',Math.round(REF_REV*.4*.12*PT_RATE),'一般會員 11～15% 點數，以兌換成本計'],
+ ['自購 5% 點數','#F59AA0',Math.round(REV*.05*PT_RATE),'全員自己消費 5% 點數，以兌換成本計'],
+ ['其他手動成本','#6B7A85',OTHER_MAN,'KOL 合作、素材製作等，在「成本與 LINE 回填」輸入'],
+ ['金流手續費','#9AA9B2',Math.round(REV*.03),'活動營收 × 3%']
+];
+const EXC=['推薦現金佣金','每月業績加碼','推薦點數回饋','自購 5% 點數','金流手續費'];
+const INC=COSTS.filter(c=>!EXC.includes(c[0])),OUT=COSTS.filter(c=>EXC.includes(c[0]));
+const TOTAL=INC.reduce((a,c)=>a+c[2],0),AFF=OUT.reduce((a,c)=>a+c[2],0);
+const roas=REV/TOTAL,cac=TOTAL/NEW,k=INVITES/PLAYERS;
+$('headline').textContent=`${DAY} 天新增 ${fmt(NEW)} 位會員、帶動 ${wan(REV)} 元營收，活動總成本 ${wan(TOTAL)} 元，每花 1 元換回 ${roas.toFixed(1)} 元營收。`;
+$('stat').textContent=STATUS[0];$('stat').style.background=STATUS[1];
+const GW=g=>g>=10000&&g%1000===0?(g/10000)+' 萬':fmt(g);const LADD=WEEKS.reduce((a,x)=>a+x.l,0);
+$('prog').innerHTML=[['活動天數',`第 ${DAY} 天／共 ${DAYS} 天`,DAY/DAYS],['獎池已玩',`${fmt(PLAYED)}／1,000,000 次`,PLAYED/POOL],[`新會員（目標 ${GW(CFG.goalNew)}）`,`${fmt(NEW)}．${Math.round(NEW/CFG.goalNew*100)}%`,NEW/CFG.goalNew],[`新增 LINE 好友（目標 ${GW(CFG.goalLine)}）`,`${fmt(LADD)}．${Math.round(LADD/CFG.goalLine*100)}%`,LADD/CFG.goalLine]].map(([a,b,p])=>`<div><span>${a}：<b>${b}</b></span><i><u style="width:${Math.min(100,p*100).toFixed(1)}%"></u></i></div>`).join('');
+
+$('kpis').innerHTML=[
+ ['新增會員',fmt(NEW),`<span class="up">＋${Math.round((NEW/(BASE_NEW*DAY/30)-1)*100)}%</span> 比活動前同期`],
+ ['新增 LINE 好友',fmt(LINE_NET),(()=>{const L=ADM.line('spring27');return L.length<2?'月底回填 LINE 數字後計算':`好友 ＋${fmt(L[L.length-1].t-L[0].t)}，扣掉封鎖後的淨增`})()],
+ ['活動帶動營收',wan(REV),`新客首購 ${wan(SALES_FIRST)}，其餘為既有會員`],
+ ['活動總成本',wan(TOTAL),`只算這次活動新增的支出，組成見下方`],
+ ['每位新會員成本',nt(cac),'活動總成本 ÷ 新增會員'],
+ ['營收／成本',roas.toFixed(1)+' 倍','每 1 元活動總成本換回的營收'],
+ ['病毒係數 K',k.toFixed(2),`每位參加者平均帶來的新好友`]
+].map(([a,b,c])=>`<div class="k"><b>${a}</b><span class="num">${b}</span><small>${c}</small></div>`).join('');
+$('costt').textContent=nt(TOTAL);
+$('cbar').innerHTML=INC.map(c=>`<i style="width:${c[2]/TOTAL*100}%;background:${c[1]}" title="${c[0]}"></i>`).join('');
+$('cl').innerHTML=INC.map(c=>`<li style="--c:${c[1]}"><span>${c[0]}<small>${c[3]}</small></span><span>${nt(c[2])}<em>${(c[2]/TOTAL*100).toFixed(1)}%</em></span></li>`).join('');
+$('clx').innerHTML=`<b>不計入活動成本（參考）</b>`+OUT.map(c=>`<span>${c[0]} ${nt(c[2])}</span>`).join('')+`<span>合計 ${nt(AFF)}；檢查毛利時仍要一起算</span>`;
+
+// ===== 週圖 =====
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
+const short=n=>n>=10000?+(n/10000).toFixed(1)+'萬':fmt(n);
+// 日資料（示範：把每週拆成每天；第 7 週只到第 45 天）
+const WK={g:'w',a:0,b:WEEKS.length-1};
+const series=()=>WK.g==='w'?WEEKS:DAILY;
+function combo(el,key,color){const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const all=series(),allv=all.map(d=>d[key]);let c=0;const allc=allv.map(x=>c+=x);
+ const v=allv.slice(WK.a,WK.b+1),cum=allc.slice(WK.a,WK.b+1),prev=i=>WK.a+i>0?allc[WK.a+i-1]:0,lab=all.slice(WK.a,WK.b+1).map(d=>d.w);
+ const L=44,R=48,T=44,B=26,iw=W-L-R,ih=H-T-B,n=v.length,bw=iw/n,x=i=>L+bw*i+bw/2;
+ const mC=nice(Math.max(...cum)*1.12/4)*4,mB=nice(Math.max(...v)*1.15/4)*4;let s='',top2='';
+ for(let t=0;t<=4;t++){const y=T+ih-ih*t/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${short(mC*t/4)}</text><text x="${W-R+6}" y="${y+4}">${short(mB*t/4)}</text>`}
+ const step=Math.max(1,Math.ceil(46/bw)),gstep=Math.max(1,Math.ceil(58/bw)),F2=n=>key==='r'?short(n):fmt(n);
+ const OFF=i=>key!=='r'&&all[WK.a+i].off,fo=cum.findIndex((d,i)=>OFF(i));if(fo>=0){const x0=x(fo)-bw/2;s+=`<rect x="${x0}" y="${T}" width="${W-R-x0}" height="${ih}" fill="#F1F5F9"/><text x="${(x0+W-R)/2}" y="${T+ih/2}" text-anchor="middle" style="fill:var(--muted);font-weight:700">活動已截止，停止計算</text>`}
+ cum.forEach((d,i)=>{if(OFF(i)){if((n-1-i)%step===0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab[i]}</text>`;return}const h=ih*d/mC,top=T+ih-h,part=WK.g==='w'&&lab[i].includes('*');
+  s+=`<rect x="${x(i)-bw*.34}" y="${top}" width="${bw*.68}" height="${h}" rx="${bw>14?3:1}" fill="${color}" opacity="${part?.45:.9}"><title>${lab[i]} 累計 ${fmt(d)}；新增 ${fmt(v[i])}</title></rect>`;
+  if((n-1-i)%step===0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab[i]}</text>`;
+  const p=prev(i);if((n-1-i)%gstep===0){const g=p>0?(d/p-1)*100:null;top2+=`<line x1="${x(i)}" x2="${x(i)}" y1="${top-2}" y2="${top-12}" stroke="var(--muted)" stroke-width="1"/><text x="${x(i)}" y="${top-28}" text-anchor="middle" style="font-size:11.5px;fill:var(--ink,#0B2533);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3.5px">${F2(d)}</text>`+(g!==null?`<text x="${x(i)}" y="${top-15}" text-anchor="middle" style="font-size:10.5px;fill:var(--muted);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3.5px">+${g>=100?g.toFixed(0):g.toFixed(1)}%</text>`:'')}});
+ const pts=v.map((d,i)=>[x(i),T+ih-ih*d/mB]).filter((p,i)=>!OFF(i));
+ s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--sea)" stroke-width="2.5" stroke-linejoin="round"/>`+(bw>12?pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" stroke="var(--sea)" stroke-width="2"><title>${lab[i]} 新增 ${fmt(v[i])}</title></circle>`).join(''):'')+pts.map((p,i)=>(pts.length-1-i)%gstep===0?`<text x="${p[0]}" y="${(()=>{const bt=T+ih-ih*cum[i]/mC,hit=y=>y>bt-42&&y<bt+4;return [p[1]+17,p[1]-9,p[1]+30,bt+17].find(y=>!hit(y)&&y<T+ih-2&&y>12)||p[1]+17})()}" text-anchor="middle" style="font-size:11px;fill:var(--sea);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px">${key==='r'?'':'+'}${F2(v[i])}</text>`:'').join('');
+ el.innerHTML=`<svg role="img" aria-label="累計與每期新增">${s}${top2}</svg>`;
+ const last=cum[n-1],p0=prev(0);$(el.id+'-t').textContent=key==='r'?wan(last):fmt(last);$(el.id+'-g').textContent=`區間內新增 ${key==='r'?wan(last-p0):fmt(last-p0)}${p0>0?`，累計成長 +${((last/p0-1)*100).toFixed(0)}%`:''}`};
+ new ResizeObserver(draw).observe(el);return draw}
+const DRAWS=[combo($('wk-m'),'m','var(--teal)'),combo($('wk-l'),'l','#E0A800'),combo($('wk-r'),'r','var(--coral)')];
+{const wa=$('wa'),wb=$('wb');
+ const QK={w:[['全部',0],['最近 4 週',4],['最近 2 週',2]],d:[['全部',0],['最近 30 天',30],['最近 14 天',14],['最近 7 天',7]]};
+ const sync=()=>{const N=series().length-1;wa.max=wb.max=N;wa.value=WK.a;wb.value=WK.b;const f=$('wfill');f.style.left=(N?WK.a/N*100:0)+'%';f.style.width=(N?(WK.b-WK.a)/N*100:100)+'%';
+  const S=series();$('wlab').textContent=`${S[WK.a].w} ～ ${S[WK.b].w}（${WK.b-WK.a+1} ${WK.g==='w'?'週':'天'}）`;
+  document.querySelectorAll('#wgr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===WK.g));
+  $('wq').innerHTML=QK[WK.g].map(([t,k])=>{const on=k?WK.b===N&&WK.b-WK.a+1===k:WK.a===0&&WK.b===N;return `<button type="button" data-k="${k}" aria-pressed="${on}">${t}</button>`}).join('');
+  document.querySelectorAll('.wl').forEach((e,i)=>e.textContent=(i===2?(WK.g==='w'?'每週營收':'每日營收'):(WK.g==='w'?'每週新增':'每日新增'))+'（右軸）');
+  DRAWS.forEach(d=>d())};
+ const onIn=e=>{let a=+wa.value,b=+wb.value;if(a>b){if(e.target===wa)a=b;else b=a}WK.a=a;WK.b=b;sync()};
+ wa.addEventListener('input',onIn);wb.addEventListener('input',onIn);
+ $('wq').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k===undefined)return;const N=series().length-1;WK.b=N;WK.a=+k?Math.max(0,N-k+1):0;sync()});
+ document.querySelectorAll('#wgr button').forEach(b=>b.addEventListener('click',()=>{if(WK.g===b.dataset.g)return;const S0=series();
+  WK.g=b.dataset.g;const N=series().length-1;if(WK.g==='d'){WK.a=Math.min(N,WK.a*7);WK.b=Math.min(N,WK.b*7+6)}else{WK.a=Math.floor(WK.a/7);WK.b=Math.min(N,Math.floor(WK.b/7))}sync()}));
+ sync()}
+
+// ===== 漏斗 =====
+const FN=[['綁定 LINE',F.bind,'#0B4F6C'],['玩過遊戲',F.play,'#0E7490'],['填完問卷',F.survey,'#14B8C4'],['完成首購',F.first,'#E8A817'],['再次購買',F.repeat,'#F2545B']];
+const fn=$('fn');
+const drawFn=()=>{const W=fn.clientWidth,H=fn.clientHeight,n=FN.length,lw=W<300?0:78,rw=W<300?0:58,cw=W-lw-rw,cx=lw+cw/2,gap=16,sh=(H-gap*(n-1))/n;
+ const wid=v=>cw*Math.max(.26,Math.sqrt(v/F.bind));let s='';
+ FN.forEach(([a,v,c],i)=>{const y=i*(sh+gap),w1=wid(v),w2=i<n-1?wid(FN[i+1][1]):w1*.85;
+  s+=`<path d="M${cx-w1/2},${y} L${cx+w1/2},${y} L${cx+w2/2},${y+sh} L${cx-w2/2},${y+sh}Z" fill="${c}"/>`;
+  s+=`<text x="${cx}" y="${y+sh/2+6}" text-anchor="middle" style="fill:#fff;font:700 ${W<300?15:18}px 'Bebas Neue','Noto Sans TC',sans-serif;letter-spacing:.5px;paint-order:normal;stroke:none">${fmt(v)}</text>`;
+  if(lw){s+=`<text x="0" y="${y+sh/2+5}" style="fill:var(--ink);font-size:14px">${a}</text>`;s+=`<text x="${W}" y="${y+sh/2+5}" text-anchor="end" style="fill:var(--muted)">${(v/F.bind*100).toFixed(1)}%</text>`}
+  else s+=`<text x="${cx}" y="${y+sh/2-12}" text-anchor="middle" style="fill:#fff;font-size:12px;paint-order:normal;stroke:none">${a}・${(v/F.bind*100).toFixed(1)}%</text>`;
+  if(i<n-1)s+=`<text x="${cx}" y="${y+sh+gap/2+5}" text-anchor="middle" style="fill:var(--muted);font-size:12px">↓ ${(FN[i+1][1]/v*100).toFixed(1)}%</text>`});
+ fn.innerHTML=`<svg role="img" aria-label="轉換漏斗">${s}</svg>`};
+const ro2=new ResizeObserver(drawFn);ro2.observe(fn);
+
+// ===== 綁定到首購 =====
+const TTP=[['第1個月',2380,15],['第2個月',1120,45],['第3個月',760,75],['第4個月',540,105],['第5個月',390,135],['第6個月',260,165],['6個月以上',310,230]];
+const TT_N=TTP.reduce((a,x)=>a+x[1],0),TT_AVG=TTP.reduce((a,x)=>a+x[1]*x[2],0)/TT_N,TT_MED=11,TT_7=1410;
+$('ttpk').innerHTML=[
+ ['hl','綁定 → 完成首購',(F.first/F.bind*100).toFixed(1)+'%',`${fmt(F.bind)} 位綁定中 ${fmt(F.first)} 位已首購`],
+ ['','平均間隔',TT_AVG.toFixed(0)+' 天','被少數晚買的人拉高，搭配中位數看'],
+ ['','中位數',TT_MED+' 天','一半的人在這天數內下單'],
+ ['','7 天內首購',(TT_7/TT_N*100).toFixed(0)+'%','見面禮券剛入帳時最容易轉換']
+].map(([c,a,b,d])=>`<div class="${c}"><b>${a}</b><span class="num">${b}</span><small>${d}</small></div>`).join('');
+const tt=$('ttp');
+const drawTt=()=>{const W=tt.clientWidth,H=tt.clientHeight,L=48,R=8,T=22,B=28,iw=W-L-R,ih=H-T-B,mx=Math.ceil(Math.max(...TTP.map(x=>x[1]))/500)*500,bw=iw/TTP.length;let s='';
+ const nt5=mx/500;for(let t=0;t<=nt5;t++){const y=T+ih-ih*t/nt5;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fmt(500*t)}</text>`}
+ let cum=0;TTP.forEach(([a,v],i)=>{cum+=v;const h=ih*v/mx,x=L+bw*i;s+=`<rect x="${x+bw*.16}" y="${T+ih-h}" width="${bw*.68}" height="${h}" rx="4" fill="${i?'var(--teal)':'var(--sea2)'}"/><text x="${x+bw/2}" y="${T+ih-h-6}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${fmt(v)}</text>`;
+  const lb=W<520?a.replace('第','').replace('6個月以上','6個月+'):a;s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${lb}</text>`});
+ tt.innerHTML=`<svg role="img" aria-label="綁定後第幾個月首購的人次">${s}</svg>`};
+const ro3=new ResizeObserver(drawTt);ro3.observe(tt);
+
+// ===== 來源歸因 =====
+const TYPES=[{k:'ad',n:'公司廣告',c:'#0B4F6C',d:'FLESIM 自己投放的廣告（UTM 標記）',aov:310},{k:'mem',n:'會員推薦連結',c:'#E8A817',d:'會員專屬連結 fles.im/r/…，含分佣與一般會員',aov:345},{k:'org',n:'自然流量',c:'#9AA9B2',d:'沒有廣告或推薦標記：官方帳號、搜尋、直接輸入',aov:318}];
+const chSp=h=>ADM.costs('spring27').filter(x=>x.c==='廣告投放'&&x.h===h).reduce((a,x)=>a+(+x.a),0);
+const CH=[{n:'LINE',spend:chSp('LINE'),v:[[2100,.12],[8420,.215],[1900,.14]]},{n:'IG',spend:chSp('IG'),v:[[3860,.105],[3150,.205],[820,.13]]},{n:'FB',spend:chSp('FB'),v:[[4520,.098],[1980,.19],[410,.12]]},{n:'Google',spend:chSp('Google'),v:[[2640,.135],[120,.2],[1340,.153]]}];
+const CELLS=[];CH.forEach(c=>c.v.forEach(([n,r],j)=>{const f=Math.round(n*r);CELLS.push({ch:c.n,t:j,n,f,v:f*TYPES[j].aov,spend:j===0?c.spend:0})}));
+const agg=a=>a.reduce((o,x)=>({n:o.n+x.n,f:o.f+x.f,v:o.v+x.v,spend:o.spend+x.spend}),{n:0,f:0,v:0,spend:0});
+const ALL=agg(CELLS);let mSrc='n';
+const MV={n:{l:'新會員',g:x=>x.n,s:x=>fmt(x.n)+' 人'},f:{l:'首購人數',g:x=>x.f,s:x=>fmt(x.f)+' 人'},r:{l:'首購率',g:x=>x.n?x.f/x.n:0,s:x=>(x.n?x.f/x.n*100:0).toFixed(1)+'%'},v:{l:'首購營收',g:x=>x.v,s:x=>nt(x.v)}};
+function renderSrc(){const M=MV[mSrc],share=mSrc!=='r';
+ $('types').innerHTML=TYPES.map((t,j)=>{const a=agg(CELLS.filter(x=>x.t===j)),val=M.g(a),pc=share?val/M.g(ALL):val/Math.max(...TYPES.map((_,k)=>M.g(agg(CELLS.filter(x=>x.t===k)))));
+  const extra=j===0?`廣告費 ${nt(a.spend)}．每位新會員 ${nt(a.spend/a.n)}`:j===1?`推薦人分佣與點數另計，不含在廣告費`:`沒有取得成本`;
+  return`<div class="ty" style="--c:${t.c}"><h3>${t.n}</h3><span class="num">${M.s(a)}</span><span class="sh2"><i style="width:${(pc*100).toFixed(1)}%"></i></span><p>${share?'占全部 '+(pc*100).toFixed(1)+'%．':''}${extra}</p><p>${t.d}</p></div>`}).join('');
+ $('chlg').innerHTML=TYPES.map(t=>`<span style="--c:${t.c}">${t.n}</span>`).join('');
+ $('chsub').textContent=share?`每條長度是該渠道的${M.l}，顏色是來源組成`:'首購率無法相加，改成每個來源各自一條';
+ const max=Math.max(...CH.map(c=>M.g(agg(CELLS.filter(x=>x.ch===c.n))))),rmax=Math.max(...CELLS.map(x=>M.g(x)));
+ $('chs').innerHTML=CH.map(c=>{const cs=CELLS.filter(x=>x.ch===c.n),tot=agg(cs);
+  if(share)return`<li><b>${c.n}</b><div class="bar2" style="width:${M.g(tot)/max*100}%">${cs.map(x=>{const w=M.g(x)/M.g(tot)*100;return`<i style="width:${w}%;background:${TYPES[x.t].c}" title="${TYPES[x.t].n} ${M.s(x)}">${w>18?M.s(x).replace(/ 人$/,''):''}</i>`}).join('')}</div><span class="tot">${M.s(tot)}</span></li>`;
+  return`<li><b>${c.n}</b><div style="display:flex;flex-direction:column;gap:3px">${cs.map(x=>`<div class="bar2" style="height:14px;width:${Math.max(2,M.g(x)/rmax*100)}%"><i style="width:100%;background:${TYPES[x.t].c}"></i></div>`).join('')}</div><span class="tot" style="font-size:12px;line-height:17px">${cs.map(x=>M.s(x)).join('<br>')}</span></li>`}).join('');
+ document.querySelectorAll('#srcm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mSrc))}
+document.querySelectorAll('#srcm button').forEach(b=>b.addEventListener('click',()=>{mSrc=b.dataset.m;renderSrc()}));
+renderSrc();
+$('srct').tBodies[0].innerHTML=CELLS.map((x,i)=>`<tr${x.t===0&&i?' style="border-top:2px solid var(--line)"':''}><td>${x.t===0?'<b>'+x.ch+'</b>':''}</td><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPES[x.t].c};margin-right:6px"></span>${TYPES[x.t].n}</td><td class="n">${fmt(x.n)}</td><td class="n">${fmt(x.f)}</td><td class="n">${(x.f/x.n*100).toFixed(1)}%</td><td class="n">${nt(x.v)}</td><td class="n">${x.spend?nt(x.spend):'—'}</td><td class="n">${x.spend?nt(x.spend/x.n):'—'}</td></tr>`).join('')+`<tr><td colspan="2"><b>合計</b></td><td class="n"><b>${fmt(ALL.n)}</b></td><td class="n"><b>${fmt(ALL.f)}</b></td><td class="n"><b>${(ALL.f/ALL.n*100).toFixed(1)}%</b></td><td class="n"><b>${nt(ALL.v)}</b></td><td class="n"><b>${nt(ALL.spend)}</b></td><td class="n"><b>${nt(ALL.spend/agg(CELLS.filter(x=>x.t===0)).n)}</b></td></tr>`;
+
+// ===== 分享文案成效 =====
+const TPLS=[{k:'a',n:'沖繩夜遊',d:'給另一半、閨蜜',sh:6200,cl:9800,nm:2140,f:.22},{k:'b',n:'直接約走',d:'給好朋友',sh:11400,cl:18600,nm:4980,f:.21},{k:'c',n:'好康報給你',d:'群組、IG 限動',sh:9800,cl:15900,nm:3260,f:.19},{k:'d',n:'免費抽機票',d:'給家人、同事',sh:4100,cl:6900,nm:1830,f:.24},{k:'link',n:'純連結',d:'只按「複製連結」',sh:7900,cl:8700,nm:1460,f:.16}];
+const VIA=[['LINE',52],['複製',21],['系統分享',18],['簡訊',9]];
+TPLS.forEach(t=>{t.fp=Math.round(t.nm*t.f);t.cv=t.nm/t.cl;t.per=t.nm/t.sh});
+let tSort='nm';
+function renderTpl(){const a=TPLS.slice().sort((x,y)=>y[tSort]-x[tSort]),best=a[0].k,mx=Math.max(...TPLS.map(t=>t.nm));
+ $('tplt').tBodies[0].innerHTML=a.map(t=>`<tr${t.k===best?' style="background:#FFFBEA"':''}><td><b>${t.n}</b>${t.k===best?'<span class="tag kc">最佳</span>':''}<small style="display:block;color:var(--muted);font-size:12px">${t.d}．utm_content=${t.k}</small></td><td class="n">${fmt(t.sh)}</td><td class="n">${fmt(t.cl)}</td><td class="n"><b>${fmt(t.nm)}</b><i style="display:block;height:5px;border-radius:3px;background:var(--sun);margin-top:3px;margin-left:auto;width:${t.nm/mx*100}%"></i></td><td class="n">${(t.cv*100).toFixed(1)}%</td><td class="n">${fmt(t.fp)}</td><td class="n">${(t.f*100).toFixed(0)}%</td><td class="n">${t.per.toFixed(2)} 人</td></tr>`).join('');
+ document.querySelectorAll('#tpls button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tSort))}
+document.querySelectorAll('#tpls button').forEach(b=>b.addEventListener('click',()=>{tSort=b.dataset.s;renderTpl()}));
+renderTpl();
+$('via').innerHTML=VIA.map(([n,p])=>`<li style="grid-template-columns:5em minmax(0,1fr) 3em"><span>${n}</span><i style="width:${p/VIA[0][1]*100}%;height:14px;background:var(--teal)"></i><span>${p}%</span></li>`).join('');
+{const MIX={a:[.62,.08,.18,.12],b:[.71,.06,.13,.10],c:[.22,.03,.58,.17],d:[.48,.31,.09,.12],link:[.18,.04,.12,.66]},mx=Math.max(...TPLS.flatMap(t=>MIX[t.k].map(x=>x*t.nm)));
+ $('tplx').tBodies[0].innerHTML=TPLS.map(t=>`<tr><td><b>${t.n}</b></td>${MIX[t.k].map(x=>{const v=Math.round(x*t.nm),a=v/mx;return `<td class="n" style="background:rgba(20,184,196,${(a*.55).toFixed(2)})${a>.6?';font-weight:700':''}">${fmt(v)}</td>`}).join('')}<td class="n"><b>${fmt(t.nm)}</b></td></tr>`).join('')}
+{const tp=TPLS.filter(t=>t.k!=='link'),avg=tp.reduce((a,t)=>a+t.nm,0)/tp.reduce((a,t)=>a+t.cl,0),ln=TPLS.find(t=>t.k==='link');
+ $('tplnote').textContent=`有附文案的分享，點擊後綁定率平均 ${(avg*100).toFixed(1)}%；純連結只有 ${(ln.cv*100).toFixed(1)}%。合計 ${fmt(TPLS.reduce((a,t)=>a+t.nm,0))} 位新會員，等於來源歸因裡的會員推薦連結。`}
+
+// ===== 其他效益 =====
+const redeem=PRIZES.filter(p=>p.lv!=='見面禮'&&p.lv!=='頭獎'&&p.lv!=='貳獎').reduce((a,p)=>[a[0]+p.s,a[1]+p.u],[0,0]);
+const MORE=[
+ ['新客首購率',(F.first/NEW*100).toFixed(1)+'%','新會員中已下第一筆訂單的比例，是活動能不能變現的關鍵'],
+ ['沉睡會員喚醒',fmt(WAKE)+' 人','過去 12 個月沒買、活動期間回來下單的既有會員'],
+ ['折抵券兌換率',(redeem[1]/redeem[0]*100).toFixed(1)+'%',`遊戲送出 ${fmt(redeem[0])} 張、已使用 ${fmt(redeem[1])} 張；低於預算假設代表成本更低`],
+ ['用券訂單客單價',nt(AOV_C),`未用券訂單 ${nt(AOV_N)}，低消門檻把客單價往上推 ${Math.round((AOV_C/AOV_N-1)*100)}%`],
+ ['LINE 好友淨增',fmt(LINE_NET),`月底封鎖率 ${(BLOCK*100).toFixed(1)}%，依 LINE 月底回填計算；之後推播的觸及基礎`],
+ ['新增推薦人',fmt(NEW_KOC)+' 位','活動期間第一次透過推薦連結帶進新客的會員，KOC 招募名單'],
+ ['平均遊玩次數',(PLAYED/F.play).toFixed(1)+' 次','每位玩過的人平均玩幾次，看黏著度'],
+ ['旅遊需求名單','<span style="font-size:20px">問卷 '+fmt(F.survey)+' 份</span>','<ul class="hb">'+DEST.map(([d,p])=>`<li><span>${d}</span><i style="width:${p/DEST[0][1]*100}%"></i><span>${p}%</span></li>`).join('')+'</ul>']
+];
+const TAGM={'新客首購率':'cv','平均遊玩次數':'cv','沉睡會員喚醒':'roi','折抵券兌換率':'roi','用券訂單客單價':'roi','LINE 好友淨增':'line','新增推薦人':'ref'};
+const card=([a,b,c])=>`<div class="m"><h3>${a}</h3><span class="num">${b}</span>${c.startsWith('<ul')?c:'<p>'+c+'</p>'}</div>`;
+const EXTRA={cv:[],roi:[],line:[],ref:[],prize:[],lead:[]};
+
+// ===== 分頁補充資料（示範）=====
+const LN=ADM.line('spring27');const LEFF=LN.map(x=>x.t-x.b);
+EXTRA.line.push(['好友→綁定會員',(PLAYERS/(LN.length?LN[LN.length-1].t-LN[LN.length-1].b:1)*100).toFixed(1)+'%',`有效好友中已綁定 FLESIM 會員的比例（${fmt(PLAYERS)} 人）`]);
+EXTRA.line.push(['月底有效好友',LN.length?fmt(LEFF[LEFF.length-1]):'—',LN.length?`${LN[LN.length-1].m} 月底；基準月 ${LN[0].m} 為 ${fmt(LEFF[0])}`:'請先到「成本與 LINE 回填」填數字']);
+const RF=MEM.filter(m=>m.refs>0),RK=RF.filter(m=>m.koc),RG=RF.filter(m=>!m.koc),rs=a=>a.reduce((x,m)=>x+m.m1,0),TOP10=RF.slice().sort((a,b)=>b.m1-a.m1).slice(0,10);
+EXTRA.ref.push(['病毒係數 K',k.toFixed(2),'每位參加者平均帶進幾位新好友；大於 1 才會自己滾大']);
+EXTRA.ref.push(['分佣會員業績占比',(rs(RK)/rs(RF)*100).toFixed(0)+'%',`分佣 ${RK.length} 位、一般 ${RG.length} 位（示範名單）`]);
+EXTRA.ref.push(['前 10 名業績集中度',(rs(TOP10)/rs(RF)*100).toFixed(0)+'%','太集中代表依賴少數 KOC，流失風險高']);
+const GAMES=[{n:'刮刮樂',u:.58,pp:6.1,sec:18,re:.41,fr:.171,first:.27},{n:'轉輪盤',u:.54,pp:5.9,sec:14,re:.38,fr:.162,first:.22},{n:'扭蛋機',u:.47,pp:6.0,sec:16,re:.36,fr:.158,first:.17},{n:'拉霸機',u:.45,pp:5.9,sec:12,re:.35,fr:.149,first:.15},{n:'彈珠台',u:.33,pp:6.7,sec:24,re:.44,fr:.181,first:.12},{n:'砸金蛋',u:.29,pp:4.8,sec:9,re:.27,fr:.139,first:.07}];
+{const raw=GAMES.reduce((a,g)=>a+g.u*g.pp,0);GAMES.forEach(g=>{g.uu=Math.round(F.play*g.u);g.p=Math.round(PLAYED*g.u*g.pp/raw);g.pp=g.p/g.uu})}
+let gSort='u';
+function renderGames(){const k={u:'uu',p:'p',pp:'pp',fr:'fr'}[gSort],a=GAMES.slice().sort((x,y)=>y[k]-x[k]),mu=Math.max(...GAMES.map(g=>g.uu)),mp=Math.max(...GAMES.map(g=>g.p));
+ $('games').innerHTML=a.map(g=>`<li><span><b>${g.n}</b></span><div><i style="width:${g.uu/mu*100}%;background:var(--sun)"></i><i style="width:${g.p/mp*100}%;background:var(--teal)"></i></div><span>${fmt(g.uu)}<small> 人</small><br><small>${fmt(g.p)} 次</small></span></li>`).join('');
+ $('gmt').tBodies[0].innerHTML=a.map((g,i)=>`<tr${i===0?' style="background:#FFFBEA"':''}><td><b>${g.n}</b>${i===0?'<span class="tag kc">第一</span>':''}</td><td class="n">${fmt(g.uu)}</td><td class="n">${(g.u*100).toFixed(0)}%</td><td class="n">${fmt(g.p)}</td><td class="n">${g.pp.toFixed(1)}</td><td class="n">${g.sec} 秒</td><td class="n">${(g.re*100).toFixed(0)}%</td><td class="n">${(g.fr*100).toFixed(1)}%</td><td class="n">${(g.first*100).toFixed(0)}%</td></tr>`).join('');
+ document.querySelectorAll('#gms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===gSort))}
+document.querySelectorAll('#gms button').forEach(b=>b.addEventListener('click',()=>{gSort=b.dataset.s;renderGames()}));
+renderGames();
+{const top=GAMES.slice().sort((a,b)=>b.uu-a.uu)[0],stk=GAMES.slice().sort((a,b)=>b.re-a.re)[0],low=GAMES.slice().sort((a,b)=>a.uu-b.uu)[0];
+ $('gmnote').textContent=`${top.n}最多人玩（${(top.u*100).toFixed(0)}% 玩家玩過）；${stk.n}隔天再玩率最高（${(stk.re*100).toFixed(0)}%），玩家首購率也最高，適合放首頁第二個位置；${low.n}人最少、每局只有 ${low.sec} 秒，可考慮換成新遊戲或加動畫。「第一款就選它」看的是遊戲大廳排列位置的影響。`}
+EXTRA.cv.push(['復購率',(F.repeat/F.first*100).toFixed(1)+'%',`已首購的 ${fmt(F.first)} 人中，活動期間又下第二筆的有 ${fmt(F.repeat)} 人`]);
+EXTRA.cv.push(['首購到回購',`平均 34 天`,'第一筆到第二筆訂單的間隔；多半是同一趟旅程加買或下一趟出發']);
+{const NX={u:1860,since:'1/5',bf:{o:412,v:286400,r:318,rv:198200},af:{o:236,v:171800,r:204,rv:126400}};
+ $('nxk').innerHTML=[['已轉往下一個活動',fmt(NX.u)+' 人',`占本活動參加者 ${(NX.u/F.play*100).toFixed(1)}%；${NX.since} 起`],['轉出後訂單',fmt(NX.af.o)+' 筆',`${nt(NX.af.v)}，改算下一個活動`],['轉出後推薦帶人',fmt(NX.af.r)+' 人',`其推薦業績 ${nt(NX.af.rv)} 改算下一個活動`],['其中推薦人',fmt(Math.round(NX.u*.09))+' 位','推薦人轉走後，他之後帶進的人與業績也一起轉走']].map(card).join('');
+ const row=(n,a,b,f)=>`<tr><td>${n}</td><td class="n">${f(a)}</td><td class="n">${f(b)}</td><td class="n">${(a/(a+b)*100).toFixed(0)}%</td></tr>`;
+ $('nxt').tBodies[0].innerHTML=row('訂單數',NX.bf.o,NX.af.o,fmt)+row('訂單金額',NX.bf.v,NX.af.v,nt)+row('推薦帶進新會員',NX.bf.r,NX.af.r,fmt)+row('推薦業績',NX.bf.rv,NX.af.rv,nt)}
+EXTRA.prize.push(['獎池進度',(PLAYED/POOL*100).toFixed(1)+'%',`已玩 ${fmt(PLAYED)}／1,000,000 次`]);
+EXTRA.prize.push(['再試一次',fmt(Math.round(PLAYED*.055)),'不扣次數，計入總次數']);
+EXTRA.prize.push(['已送出折抵券',fmt(redeem[0])+' 張',`已使用 ${fmt(redeem[1])} 張`]);
+EXTRA.prize.push(['頭獎～參獎',`${PRIZES.slice(0,3).reduce((a,p)=>a+p.s,0)}／24`,'未送出者 4/15 依次數比例補抽']);
+const MONS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月','未定'],MP=[14,18,9,6,5,7,11,8,4,5,3,4,6];
+const HD=DEST.map(d=>d[0]);const HV=HD.map((d,i)=>MONS.map((m,j)=>Math.round(F.survey*DEST[i][1]/100*MP[j]/100*(0.7+((i*7+j*3)%6)/10))));
+const hmax=Math.max(...HV.flat());
+$('heat').className='heat';$('heat').innerHTML='<thead><tr><th></th>'+MONS.map(m=>`<th>${m}</th>`).join('')+'</tr></thead><tbody>'+HD.map((d,i)=>`<tr><th style="text-align:left">${d}</th>`+HV[i].map(v=>{const a=v/hmax;return`<td class="${a>.45?'h':''}" style="background:color-mix(in srgb,var(--sea2) ${Math.round(a*100)}%,#fff)">${fmt(v)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+$('dest').innerHTML=DEST.map(([d,p])=>`<li><span>${d}</span><i style="width:${p/DEST[0][1]*100}%;height:14px"></i><span>${p}%</span></li>`).join('');
+{const FR={日本:.205,韓國:.172,泰國:.148,港澳:.181,歐洲:.096,美國:.088,其他:.071},SM={日本:.86,韓國:.81,泰國:.77,港澳:.84,歐洲:.62,美國:.69,其他:.41},SOON={日本:.31,韓國:.27,泰國:.22,港澳:.34,歐洲:.12,美國:.15,其他:.18},PUSH={日本:'1/8',韓國:'1/12',泰國:'1/15',港澳:'1/8',歐洲:'2/1',美國:'2/1',其他:'—'};
+ $('dtt').tBodies[0].innerHTML=DEST.map(([n,p])=>{const c=Math.round(F.survey*p/100),f=Math.round(c*FR[n]);return `<tr><td><b>${n}</b></td><td class="n">${fmt(c)}</td><td class="n">${fmt(f)}</td><td class="n">${(FR[n]*100).toFixed(1)}%</td><td class="n">${(SM[n]*100).toFixed(0)}%</td><td class="n"><b>${fmt(Math.round(c*SOON[n]))}</b></td><td class="n">${PUSH[n]}</td></tr>`}).join('');
+ const OTH=[['越南',22],['新加坡',17],['菲律賓',13],['澳洲',12],['馬來西亞',10],['印尼',9],['土耳其',7],['紐西蘭',5]],mo=OTH[0][1];
+ $('oth').innerHTML=OTH.map(([n,p])=>`<li style="grid-template-columns:4.5em minmax(0,1fr) 3em"><span>${n}</span><i style="width:${p/mo*100}%"></i><span>${p}%</span></li>`).join('');
+ const SEEN=Math.round(F.survey/.874*1.0),STEP=[['看到問卷',SEEN],['選了第一題',Math.round(SEEN*.93)],['送出',F.survey]];
+ $('svfn').innerHTML=STEP.map(([n,v])=>`<li style="grid-template-columns:6em minmax(0,1fr) 4.5em"><span>${n}</span><i style="width:${v/SEEN*100}%;height:14px;background:var(--teal)"></i><span>${fmt(v)}</span></li>`).join('');
+ $('svnote').textContent=`送出率 ${(F.survey/SEEN*100).toFixed(1)}%。填完問卷的新會員首購率 ${(.176*100).toFixed(1)}%，沒填的 ${(.031*100).toFixed(1)}%（示範數字；兩者差異部分來自本來就較有出國計畫）。`}
+EXTRA.lead.push(['問卷完成',fmt(F.survey)+' 份',`占新會員 ${(F.survey/NEW*100).toFixed(1)}%`]);
+EXTRA.lead.push(['填完問卷的首購率','17.6%','沒填的只有 3.1%；問卷名單是最值得推播的一群']);
+EXTRA.lead.push(['3 個月內出發',(MP.slice(0,3).reduce((a,b)=>a+b,0))+'%','1～3 月出發，現在就是推播時機']);
+const mon=$('mon');const drawMon=()=>{const W=mon.clientWidth,H=mon.clientHeight,L=8,R=8,T=20,B=24,iw=W-L-R,ih=H-T-B,bw=iw/MONS.length,mx=Math.max(...MP);let g='';
+ MONS.forEach((m,i)=>{const h=ih*MP[i]/mx,x=L+bw*i;g+=`<rect x="${x+bw*.15}" y="${T+ih-h}" width="${bw*.7}" height="${h}" rx="3" fill="${i<3?'var(--sea2)':'var(--teal)'}"/><text x="${x+bw/2}" y="${T+ih-h-5}" text-anchor="middle" style="font-size:12px">${MP[i]}%</text>`;if(W>480||i%2==0)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" style="font-size:12px">${m}</text>`});
+ mon.innerHTML=`<svg role="img" aria-label="預計出發月份">${g}</svg>`};new ResizeObserver(drawMon).observe(mon);
+const lch=$('lch');const drawL=()=>{const W=lch.clientWidth,H=lch.clientHeight;if(!LN.length){lch.innerHTML='<p class="sub" style="padding:20px">還沒有回填資料</p>';return}
+ const L=56,R=48,T=20,B=26,iw=W-L-R,ih=H-T-B,bw=iw/LN.length,mx=Math.ceil(Math.max(...LEFF)/20000)*20000,rm=Math.max(.1,Math.ceil(Math.max(...LN.map(x=>x.b/x.t))*20)/20);let g='';
+ for(let t=0;t<=4;t++){const y=T+ih-ih*t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fmt(mx*t/4)}</text><text x="${W-R+6}" y="${y+4}">${(rm*t/4*100).toFixed(0)}%</text>`}
+ const pts=[];LN.forEach((x,i)=>{const h=ih*LEFF[i]/mx,cx=L+bw*i+bw/2;g+=`<rect x="${cx-bw*.28}" y="${T+ih-h}" width="${bw*.56}" height="${h}" rx="4" fill="var(--teal)" opacity="${i?1:.5}"/><text x="${cx}" y="${T+ih-h-6}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${fmt(LEFF[i])}</text><text x="${cx}" y="${H-6}" text-anchor="middle">${x.m}${i?'':'（基準）'}</text>`;pts.push([cx,T+ih-ih*(x.b/x.t)/rm])});
+ g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--coral)" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="var(--coral)" stroke-width="2.5"/>`).join('');
+ lch.innerHTML=`<svg role="img" aria-label="每月有效好友與封鎖率">${g}</svg>`};new ResizeObserver(drawL).observe(lch);
+
+// ===== 排名 =====
+let sortKey='m1',filter='all',page=0,query='';const PER=10;
+function rows(){let a=MEM.filter(m=>filter==='all'||(filter==='koc')===m.koc);if(query){const q=query.toLowerCase();a=a.filter(m=>m.name.toLowerCase().includes(q)||m.no.includes(q))}return a.sort((x,y)=>y[sortKey]-x[sortKey])}
+function renderRank(){const a=rows(),pages=Math.max(1,Math.ceil(a.length/PER));page=Math.min(page,pages-1);
+ document.querySelectorAll('#rank th button').forEach(b=>b.toggleAttribute('data-on',b.dataset.s===sortKey));
+ $('rank').tBodies[0].innerHTML=a.slice(page*PER,page*PER+PER).map((m,i)=>{const r=page*PER+i+1;return`<tr class="${r<=3?'t'+r:''}"><td><span class="rk">${r}</span></td><td class="who">${esc(maskName(m.name))}<span class="tag${m.koc?' kc':''}">${m.koc?'分佣':'一般'}</span><small>${esc(maskNo(m.no))}</small></td><td class="n">${fmt(m.refs)}</td><td class="n">${nt(m.m1)}</td><td class="n">${nt(m.y1)}</td><td class="n hide-s">${fmt(m.plays)}</td></tr>`}).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">沒有符合的會員</td></tr>';
+ $('pinfo').textContent=`${a.length} 位．第 ${page+1}／${pages} 頁`;$('prev').disabled=page===0;$('next').disabled=page>=pages-1}
+document.querySelectorAll('#rank th button').forEach(b=>b.addEventListener('click',()=>{sortKey=b.dataset.s;page=0;renderRank()}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;page=0;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank()}));
+$('q').addEventListener('input',e=>{query=e.target.value.trim();page=0;renderRank()});
+$('prev').addEventListener('click',()=>{page--;renderRank()});$('next').addEventListener('click',()=>{page++;renderRank()});
+renderRank();
+
+// ===== 獎項 =====
+$('prz').tBodies[0].innerHTML=PRIZES.map(p=>`<tr><td><b>${p.lv}</b></td><td>${esc(p.n)}</td><td class="n">${fmt(p.s)}${p.q?'／'+fmt(p.q):''}</td><td class="n">${fmt(p.u)}</td><td class="n">${p.s?(p.u/p.s*100).toFixed(1)+'%':'—'}</td><td class="n">${nt(p.u*p.v)}</td></tr>`).join('')+`<tr><td colspan="5"><b>合計</b></td><td class="n"><b>${nt(COST)}</b></td></tr>`;
+
+// ===== 分配卡片到各分頁、LINE 渠道來源、總覽重點 =====
+MORE.forEach(c=>{const t=TAGM[c[0]];if(t&&EXTRA[t])EXTRA[t].unshift(c)});
+Object.keys(EXTRA).forEach(t=>{const el=$('more-'+t);if(!el)return;el.innerHTML=EXTRA[t].map(card).join('');
+ const g=el.parentElement;el.removeAttribute('style');el.dataset.t=t;el.classList.add('mtop');const first=document.querySelector(`#v-dash [data-t="${t}"]`);first.parentElement.insertBefore(el,first);
+ if(g.classList.contains('grid2')&&g.children.length===1)g.style.gridTemplateColumns='minmax(0,1fr)';});
+{const lc=CELLS.filter(x=>x.ch==='LINE'),lt=agg(lc),mx=Math.max(...lc.map(x=>x.n));$('lsrcs').textContent=`共 ${fmt(lt.n)} 位，占全部新會員 ${(lt.n/ALL.n*100).toFixed(1)}%；LINE 廣告費 ${nt(chSp('LINE'))}`;
+ $('lsrc').innerHTML=lc.map(x=>`<li><b style="font-size:14px">${TYPES[x.t].n}</b><div class="bar2" style="width:${x.n/mx*100}%"><i style="width:100%;background:${TYPES[x.t].c}"></i></div><span class="tot">${fmt(x.n)} 人</span></li>`).join('')}
+{const memShare=agg(CELLS.filter(x=>x.t===1)).n/ALL.n,bestT=TPLS.slice().sort((a,b)=>b.nm-a.nm)[0];
+ const HL=[['cv','轉化分析',`綁定 → 首購 ${(F.first/F.bind*100).toFixed(1)}%，中位數 ${TT_MED} 天下單`],['roi','效益分析',`活動總成本 ${nt(TOTAL)}，每 1 元換回 ${roas.toFixed(1)} 元`],['traffic','來源分析',`會員推薦連結占新會員 ${(memShare*100).toFixed(1)}%`],['copy','文案分析',`最佳文案「${bestT.n}」帶來 ${fmt(bestT.nm)} 位新會員`],['line','LINE 分析',`有效好友淨增 ${fmt(LINE_NET)}，月底封鎖率 ${(BLOCK*100).toFixed(1)}%`],['ref','推薦人分析',`新增推薦人 ${fmt(NEW_KOC)} 位，病毒係數 ${k.toFixed(2)}`],['prize','遊戲與獎項',`最多人玩：${GAMES.slice().sort((a,b)=>b.uu-a.uu)[0].n}；獎池已玩 ${(PLAYED/POOL*100).toFixed(1)}%，送出折抵券 ${fmt(redeem[0])} 張`],['lead','問卷分析',`問卷 ${fmt(F.survey)} 份，最想去${DEST[0][0]}（${DEST[0][1]}%）`]];
+ $('hl').innerHTML=HL.map(([t,n,x])=>`<li><button type="button" data-go="${t}"><b>${n}</b><span>${x}</span><i>›</i></button></li>`).join('');
+ $('hl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&window.ADMVIEW)ADMVIEW(b.dataset.go)})}
+
+// 在遊戲中心外框裡時，回上一頁交給外框
+$('goback').addEventListener('click',e=>{if(window.parent!==window){e.preventDefault();parent.postMessage({t:'fl-nav',to:'home'},'*')}});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US'),nt=n=>'NT$'+fmt(n);
+const D=ADM.d;let dirty=false,editId=null;
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const prevMonth=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return ym(d)};
+const camp=()=>D.camps.find(c=>c.id===D.cur)||D.camps[0];
+const commit=()=>{ADM.save();dirty=true;render()};
+const VIEWS=[...document.querySelectorAll('.tabs button')].map(b=>b.dataset.v);
+function view(v){if(!VIEWS.includes(v))v='ov';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));const ED=v==='inp'||v==='set';$('v-dash').hidden=ED;$('v-set').hidden=v!=='set';$('v-dash').classList.toggle('flat',v!=='ov');document.querySelector('.top').classList.toggle('flat',v!=='ov'&&!ED);$('v-inp').hidden=v!=='inp';document.querySelectorAll('#v-dash [data-t]').forEach(el=>{el.hidden=el.dataset.t!==v});try{sessionStorage.setItem('adm-view',v)}catch(e){}const t=document.querySelector('.tabs [aria-selected=true]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'nearest'})}
+window.ADMVIEW=v=>{if(dirty&&v!=='inp'&&v!=='set'){try{sessionStorage.setItem('adm-view',v)}catch(e){}location.reload();return}view(v);scrollTo(0,0)};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>window.ADMVIEW(b.dataset.v)));
+function lineDue(c){const pm=prevMonth();if(pm<c.start||pm>c.end)return null;return ADM.line(c.id).some(x=>x.m===pm)?null:pm}
+function render(){const c=camp();
+ $('camp').innerHTML=D.camps.map(x=>`<option value="${esc(x.id)}"${x.id===c.id?' selected':''}>${esc(x.name)}（${esc(x.start)}～${esc(x.end)}）</option>`).join('');
+ const due=lineDue(c);$('lineDue').hidden=!due;$('due').hidden=!D.camps.some(lineDue);if(due)$('lineDue').textContent=`還沒回填 ${due} 月底的 LINE 好友數與封鎖數，請到下方填入。`;
+ const X=ADM.costs(c.id).slice().sort((a,b)=>a.m===b.m?(a.c<b.c?-1:1):(a.m<b.m?1:-1)),tot=X.reduce((a,x)=>a+(+x.a),0);
+ $('ctot').textContent=nt(tot);
+ const byC={},byM={};X.forEach(x=>{byC[x.c]=(byC[x.c]||0)+(+x.a);byM[x.m]=(byM[x.m]||0)+(+x.a)});
+ $('csum').innerHTML=Object.keys(byC).map(k=>`<span>${esc(k)} <b>${nt(byC[k])}</b></span>`).join('')+(Object.keys(byM).length?'<span>｜</span>':'')+Object.keys(byM).sort().map(k=>`<span>${esc(k)} <b>${nt(byM[k])}</b></span>`).join('');
+ $('xt').tBodies[0].innerHTML=X.map(x=>`<tr><td>${esc(x.m)}</td><td>${esc(x.c)}</td><td>${esc(x.h)}</td><td class="n">${nt(x.a)}</td><td>${esc(x.n||'')}</td><td style="white-space:nowrap"><button class="xb" data-e="${x.id}">編輯</button><button class="xb del" data-d="${x.id}">刪除</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">這個活動還沒有輸入成本</td></tr>';
+ const L=ADM.line(c.id);
+ $('lt2').tBodies[0].innerHTML=L.map((x,i)=>{const eff=x.t-x.b,pe=i?L[i-1].t-L[i-1].b:null;return`<tr><td>${esc(x.m)}${i?'':' <span class="tag">基準</span>'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.b)}</td><td class="n">${fmt(eff)}</td><td class="n">${pe===null?'—':(eff-pe>=0?'+':'')+fmt(eff-pe)}</td><td class="n">${x.t?(x.b/x.t*100).toFixed(1)+'%':'—'}</td><td><button class="xb del" data-l="${esc(x.m)}">刪除</button></td></tr>`}).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">還沒有回填資料，先填活動前一個月當作基準</td></tr>';
+}
+$('camp').addEventListener('change',e=>{D.cur=e.target.value;cancelEdit();ADM.save();render()});
+$('newc').addEventListener('click',()=>{$('cf').hidden=false;$('cn').focus()});
+$('cfx').addEventListener('click',()=>{$('cf').hidden=true});
+$('cf').addEventListener('submit',e=>{e.preventDefault();const s=$('cs').value,en=$('ce').value;if(en<s){$('ce').setCustomValidity('結束月份不能早於開始月份');$('ce').reportValidity();return}$('ce').setCustomValidity('');const id='c'+Date.now();D.camps.push({id,name:$('cn').value.trim(),start:s,end:en});D.cur=id;$('cf').reset();$('cf').hidden=true;commit()});
+$('ce').addEventListener('input',()=>$('ce').setCustomValidity(''));
+function cancelEdit(){editId=null;$('xf').reset();$('xsave').textContent='新增';$('xcancel').hidden=true;$('xm').value=ym(new Date())}
+$('xcancel').addEventListener('click',cancelEdit);
+$('xf').addEventListener('submit',e=>{e.preventDefault();const c=camp(),list=D.costs[c.id]=D.costs[c.id]||[];
+ const row={m:$('xm').value,c:$('xc').value,h:$('xh').value,a:Math.round(+$('xa').value),n:$('xn').value.trim()};
+ if(editId){const r=list.find(x=>x.id===editId);if(r)Object.assign(r,row)}else list.push(Object.assign({id:Date.now()},row));
+ cancelEdit();commit()});
+$('xt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=camp(),list=D.costs[c.id]||[];
+ if(b.dataset.d){const id=+b.dataset.d;if(b.dataset.sure){D.costs[c.id]=list.filter(x=>x.id!==id);if(editId===id)cancelEdit();commit()}else{b.dataset.sure='1';b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='刪除'}},3000)}}
+ if(b.dataset.e){const r=list.find(x=>x.id===+b.dataset.e);if(!r)return;editId=r.id;$('xm').value=r.m;$('xc').value=r.c;$('xh').value=r.h;$('xa').value=r.a;$('xn').value=r.n||'';$('xsave').textContent='儲存修改';$('xcancel').hidden=false;$('xa').focus()}});
+$('lf').addEventListener('submit',e=>{e.preventDefault();const t=Math.round(+$('lt').value),bl=Math.round(+$('lb').value);if(bl>t){$('lb').setCustomValidity('封鎖數不能大於好友總數');$('lb').reportValidity();return}
+ const c=camp(),list=D.line[c.id]=D.line[c.id]||[],m=$('lm').value,r=list.find(x=>x.m===m);if(r){r.t=t;r.b=bl}else list.push({m,t,b:bl});$('lf').reset();$('lm').value=prevMonth();commit()});
+$('lb').addEventListener('input',()=>$('lb').setCustomValidity(''));
+$('lt2').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='刪除'}},3000);return}const c=camp();D.line[c.id]=(D.line[c.id]||[]).filter(x=>x.m!==b.dataset.l);commit()});
+$('reset').addEventListener('click',e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='確定要清除輸入、恢復示範資料？再按一次';return}ADM.reset();try{sessionStorage.setItem('adm-view','inp')}catch(x){}location.reload()});
+$('xm').value=ym(new Date());$('lm').value=prevMonth();
+// ===== 手動填入彈窗 =====
+let mk='cost';const dlg=$('mdlg');
+const setKind=k=>{mk=k;$('mk-cost').hidden=k!=='cost';$('mk-line').hidden=k!=='line';document.querySelectorAll('#mkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('merr').hidden=true};
+document.querySelectorAll('#mkind button').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.k)));
+function openM(k){$('mc').innerHTML=D.camps.map(x=>`<option value="${esc(x.id)}"${x.id===D.cur?' selected':''}>${esc(x.name)}</option>`).join('');
+ $('mdf').reset();$('mc').value=D.cur;$('mm').value=ym(new Date());$('mlm').value=prevMonth();setKind(k||(D.camps.some(lineDue)?'line':'cost'));
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');setTimeout(()=>(mk==='cost'?$('mamt'):$('mlt')).focus(),50)}
+const closeM=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')};
+$('mopen').addEventListener('click',()=>openM());$('mclose').addEventListener('click',closeM);$('mcancel').addEventListener('click',closeM);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeM()});
+$('mgo').addEventListener('click',()=>window.ADMVIEW('inp'));
+$('lgo').addEventListener('click',()=>openM('line'));
+const err=t=>{$('merr').textContent=t;$('merr').hidden=false};
+$('mdf').addEventListener('submit',e=>{e.preventDefault();const cid=$('mc').value;let msg='';
+ if(mk==='cost'){const m=$('mm').value,a=Math.round(+$('mamt').value);if(!m)return err('請選月份');if(!(a>0))return err('請輸入大於 0 的金額');
+  (D.costs[cid]=D.costs[cid]||[]).push({id:Date.now(),m,c:$('mcat').value,h:$('mch').value,a,n:$('mnote').value.trim()});msg=`已新增 ${$('mcat').value} ${nt(a)}`}
+ else{const m=$('mlm').value,t=Math.round(+$('mlt').value),bl=Math.round(+$('mlb').value);if(!m)return err('請選月份');if($('mlt').value===''||$('mlb').value==='')return err('請填好友總數與封鎖總數');if(bl>t)return err('封鎖數不能大於好友總數');
+  const list=D.line[cid]=D.line[cid]||[],r=list.find(x=>x.m===m);if(r){r.t=t;r.b=bl}else list.push({m,t,b:bl});msg=`已儲存 ${m} LINE 數字`}
+ ADM.save();try{sessionStorage.setItem('adm-view',mk==='line'?'line':'roi');sessionStorage.setItem('adm-toast',msg);sessionStorage.setItem('adm-scroll',mk==='line'?'lch':'costp')}catch(x){}location.reload()});
+{const X=ADM.costs('spring27'),last=X.slice().sort((a,b)=>b.id-a.id)[0];$('mlast').textContent=last?`最近一筆：${last.m}．${last.c}．${nt(last.a)}`:'還沒有手動紀錄'}
+try{const t=sessionStorage.getItem('adm-toast'),sc=sessionStorage.getItem('adm-scroll');sessionStorage.removeItem('adm-toast');sessionStorage.removeItem('adm-scroll');
+ if(sc)setTimeout(()=>{const el=$(sc);if(el)el.scrollIntoView({block:'start'})},60);
+ if(t){const d=document.createElement('div');d.className='toast2';d.setAttribute('role','status');d.textContent=t+'，數字已重新計算';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}catch(x){}
+// ===== 活動設定 =====
+let sid=D.cur;
+function renderSet(){$('scamp').innerHTML=D.camps.map(x=>`<option value="${esc(x.id)}"${x.id===sid?' selected':''}>${esc(x.name)}</option>`).join('');
+ const g=ADM.cfg(sid);$('s-start').value=g.startAt;$('s-end').value=g.endAt;$('s-settle').value=g.settleAt;$('s-gn').value=g.goalNew;$('s-gl').value=g.goalLine;$('serr').hidden=true;
+ const now=new Date(2027,0,14,20,0),f=x=>x.replace('T',' '),st=new Date(g.startAt),en=new Date(g.endAt),se=new Date(g.settleAt);
+ $('stl').innerHTML=[['開始',f(g.startAt),now>=st],['進行中','可玩、累計所有數字',now>=st],['截止',f(g.endAt)+' 後只收尾訂單與推薦',now>en],['結算',f(g.settleAt)+' 後數字凍結',now>se]].map(([a,b,on])=>`<div class="${on?'on':''}"><b>${a}</b>${b}</div>`).join('')}
+$('scamp').addEventListener('change',e=>{sid=e.target.value;renderSet()});
+$('sf').addEventListener('submit',e=>{e.preventDefault();const a=$('s-start').value,b=$('s-end').value,c=$('s-settle').value,err=$('serr');
+ const bad=b<=a?'活動截止要晚於活動開始':c<b?'歸因結算不能早於活動截止':'';if(bad){err.textContent=bad;err.hidden=false;return}
+ const cp=D.camps.find(x=>x.id===sid);cp.set={startAt:a,endAt:b,settleAt:c,goalNew:Math.round(+$('s-gn').value),goalLine:Math.round(+$('s-gl').value)};ADM.save();
+ try{sessionStorage.setItem('adm-view','set');sessionStorage.setItem('adm-toast','活動設定已儲存')}catch(x){}location.reload()});
+$('sdef').addEventListener('click',()=>{const cp=D.camps.find(x=>x.id===sid);delete cp.set;ADM.save();try{sessionStorage.setItem('adm-view','set');sessionStorage.setItem('adm-toast','已恢復預設設定')}catch(x){}location.reload()});
+renderSet();
+render();let v='ov';try{v=sessionStorage.getItem('adm-view')||'ov'}catch(e){}view(v||'ov');
+}
+</script>
+</body>
+</html>
