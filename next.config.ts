@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
     // index.html 內兩處指向子頁的引用已改為絕對 /game/ 路徑，故在 /game 下相對解析正確
     return [
       { source: '/game', destination: '/game/index.html' },
+      // 漂亮網址：/game/admin、/game/draw（無 .html）改寫到實體靜態檔
+      { source: '/game/admin', destination: '/game/admin.html' },
+      { source: '/game/draw', destination: '/game/draw.html' },
     ]
   },
   async headers() {
