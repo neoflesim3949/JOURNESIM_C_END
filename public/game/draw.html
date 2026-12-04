@@ -61,6 +61,20 @@ button{font:900 16px 'Noto Sans TC',sans-serif;min-height:48px;padding:0 26px;bo
 .pri:disabled{filter:saturate(.5);cursor:default}
 .sec{background:#fff;color:var(--ink);border:2px solid var(--line)}
 #status{font-weight:700;color:var(--sea2)}
+.rtw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th{background:var(--sand);text-align:left;font-weight:900;font-size:13px;color:var(--muted);padding:10px 12px;white-space:nowrap}
+.rt td{padding:10px 12px;border-top:1px solid #F1EADB;vertical-align:middle}
+.rt td small{display:inline-block;background:var(--coral);color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.rt td b{font-weight:900}
+.rt .src{font-style:normal;display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.rt .src.gm{color:#fff;background:var(--ink);border-color:var(--ink)}
+.rt .no{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.rt tr.lv0 td{background:#FFE7E8}.rt tr.lv1 td{background:#FFF4CC}.rt tr.lv2 td{background:#E2F6F8}
+.rt tr.lv0 td:first-child{box-shadow:inset 5px 0 0 var(--coral)}.rt tr.lv1 td:first-child{box-shadow:inset 5px 0 0 #E0A800}.rt tr.lv2 td:first-child{box-shadow:inset 5px 0 0 var(--sea2)}
+.rt tr.lv1 td small,.wh.lv1 small{background:var(--sun)!important;color:var(--ink)!important}
+.rt tr.lv2 td small,.wh.lv2 small{background:var(--sea2)!important;color:#fff!important}
+@media(max-width:560px){.rt{font-size:14px}.rt th,.rt td{padding:9px 8px}}
 ol.res{list-style:none;margin:0;padding:0}
 ol.res li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sand);margin-bottom:8px;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
 ol.res b{font-weight:900}
@@ -135,7 +149,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 <section class="card" aria-labelledby="h-res">
   <div class="ch"><h2 id="h-res">開獎結果</h2><span class="note" id="r-note">尚未開獎</span></div>
-  <ol class="res" id="res"><li class="empty" style="animation:none;background:none;padding:6px 2px">抽出的得獎者會依序列在這裡。</li></ol>
+  <p class="note" id="res-empty">抽出的得獎者會依序列在這裡。</p>
+  <div class="rtw" id="res-wrap" hidden><table class="rt"><thead><tr><th scope="col">獎項</th><th scope="col">獎項名稱</th><th scope="col">獲獎者</th><th scope="col">會員編號</th></tr></thead><tbody id="res"></tbody></table></div>
+  <div class="tools"><button class="sec" id="toggle-game" type="button" aria-expanded="false" aria-controls="res">展開含遊戲抽中</button><span class="note"><b class="demo">示範</b>遊戲中已送出的頭獎、二獎、三獎得獎者，正式開獎時由後端提供</span></div>
 </section>
 
 </div></main>
@@ -143,9 +159,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script>
 // ===== 示範設定：正式開獎時，待抽數量、獎池人數、權重總和與每次抽出的結果都由後端提供 =====
 var PRIZES = [
-  { lv: '頭獎', n: '沖繩雙人來回機票', q: 1 },
-  { lv: '二獎', n: '龍騰貴賓室使用資格', q: 3 },
-  { lv: '三獎', n: '日本 eSIM 折抵券 NT$500', q: 5 }
+  { lv: '頭獎', n: '沖繩雙人來回機票', q: 1, g: 0 },
+  { lv: '二獎', n: '龍騰貴賓室使用資格', q: 3, g: 0 },
+  { lv: '三獎', n: '日本 eSIM 折抵券 NT$500', q: 15, g: 5 }   // q 待補抽名額；g 已在遊戲中抽中的人數（示範）
 ];
 var DEMO_PEOPLE = 10000;      // 示範獎池人數（只存在記憶體，不會全部畫在頁面上）
 var ROW = 64, SPIN_ROWS = 34; // 滾動視窗每列高度、每次滾過幾個名字
@@ -172,7 +188,14 @@ var pool = (function () {
   return out;
 })();
 
-var groups = PRIZES.map(function (p) { return { lv: p.lv, n: p.n, q: p.q, winners: [] }; });
+// 示範：已在遊戲中抽中的得獎者（正式開獎時由後端提供）
+var GAME_NAMES = ['林雅婷', 'okinawa_lover', '陳柏翰', 'Mia', '張小安', '黃志明', 'happytrip27', '吳怡君'];
+var gameSeq = 0;
+var groups = PRIZES.map(function (p) {
+  var gw = []; for (var k = 0; k < (p.g || 0); k++) { gw.push({ name: GAME_NAMES[gameSeq % GAME_NAMES.length], no: String(10310000 + gameSeq * 7919 % 180000) }); gameSeq++; }
+  return { lv: p.lv, n: p.n, q: p.q, winners: [], game: gw };
+});
+var showGame = false;
 var busy = false, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function alive() { return pool.filter(function (p) { return !p.won; }); }
@@ -189,18 +212,24 @@ function renderWins() {
     var done = g.winners.length > 0, reels = '';
     for (var k = 0; k < g.q; k++) reels += '<div class="reel"><div class="strip" id="st' + i + '_' + k + '">' + (done ? item(g.winners[k]) : item(null, true)) + '</div></div>';
     return '<div class="grp' + (done ? ' done' : i === nx ? ' next' : '') + '" id="g' + i + '">' +
-      '<div class="wh"><small>' + g.lv + '</small><span>' + esc(g.n) + '</span><i>共 ' + g.q + ' 名</i></div>' +
-      '<div class="reels" style="--q:' + g.q + '">' + reels + '</div>' +
+      '<div class="wh lv' + i + '"><small>' + g.lv + '</small><span>' + esc(g.n) + '</span><i>共 ' + g.q + ' 名</i></div>' +
+      '<div class="reels" style="--q:' + Math.min(g.q, 5) + '">' + reels + '</div>' +
       '<div class="wf"><span>' + (done ? '已抽出 ' + g.q + ' 位' : i === nx ? '下一組抽這個獎，一次抽出 ' + g.q + ' 位' : '等待中') + '</span>' +
       (done ? '' : '<button class="pri" type="button" data-i="' + i + '"' + (i === nx && !busy ? '' : ' disabled') + '>抽出 ' + g.q + ' 位</button>') + '</div></div>';
   }).join('');
   $('next').disabled = nx < 0 || busy;
 }
 function renderRes() {
-  var rows = [], n = 0, all = 0;
-  groups.forEach(function (g) { all += g.q; g.winners.forEach(function (w) { n++; rows.push('<li style="animation:none"><b><small>' + g.lv + '</small>' + esc(maskName(w.name)) + '</b><span>會員編號 ' + esc(maskNo(w.no)) + '</span></li>'); }); });
-  $('r-note').textContent = n ? '已抽出 ' + n + ' / ' + all + ' 名' : '尚未開獎';
-  $('res').innerHTML = n ? rows.join('') : '<li class="empty" style="animation:none;background:none;padding:6px 2px">抽出的得獎者會依序列在這裡。</li>';
+  var rows = [], n = 0, all = 0, gn = 0;
+  var tr = function (g, gi, w, src) { return '<tr class="lv' + gi + '"><td><small>' + g.lv + '</small></td><td>' + esc(g.n) + '</td><td><b>' + esc(maskName(w.name)) + '</b>' + (showGame ? '<i class="src' + (src ? ' gm' : '') + '">' + (src ? '遊戲抽中' : '補抽') + '</i>' : '') + '</td><td class="no">' + esc(maskNo(w.no)) + '</td></tr>'; };
+  groups.forEach(function (g, gi) {
+    all += g.q; gn += g.game.length;
+    if (showGame) g.game.forEach(function (w) { rows.push(tr(g, gi, w, true)); });
+    g.winners.forEach(function (w) { n++; rows.push(tr(g, gi, w, false)); });
+  });
+  $('r-note').textContent = (n ? '補抽已抽出 ' + n + ' / ' + all + ' 名' : '尚未開獎') + (showGame ? '，另含遊戲抽中 ' + gn + ' 名' : '');
+  $('res').innerHTML = rows.join(''); $('res-wrap').hidden = !rows.length; $('res-empty').hidden = !!rows.length;
+  var b = $('toggle-game'); b.textContent = showGame ? '收合，只看補抽結果' : '展開含遊戲抽中'; b.setAttribute('aria-expanded', showGame ? 'true' : 'false');
 }
 
 function draw(i) {
@@ -232,6 +261,7 @@ function draw(i) {
 }
 
 $('wins').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) draw(+b.dataset.i); });
+$('toggle-game').addEventListener('click', function () { showGame = !showGame; renderRes(); });
 $('next').addEventListener('click', function () { var i = nextIndex(); if (i >= 0) draw(i); });
 $('reset').addEventListener('click', function () {
   if (busy) return;
