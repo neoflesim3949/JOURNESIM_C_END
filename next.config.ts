@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
       // 漂亮網址：/game/admin、/game/draw（無 .html）改寫到實體靜態檔
       { source: '/game/admin', destination: '/game/admin.html' },
       { source: '/game/draw', destination: '/game/draw.html' },
+      // 全支付落地頁（靜態頁放 public/pxpayevent）：漂亮網址 /pxpayevent、/pxpayevent/terms
+      // 頁內相對連結已改為絕對 /pxpayevent 路徑，避免無結尾斜線時相對解析到根目錄
+      { source: '/pxpayevent', destination: '/pxpayevent/index.html' },
+      { source: '/pxpayevent/terms', destination: '/pxpayevent/terms.html' },
     ]
   },
   async headers() {
