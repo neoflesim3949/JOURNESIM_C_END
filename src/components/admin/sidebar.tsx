@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Package, ShoppingCart, RefreshCw, LogOut,
-  Users, Wifi, UserCog, Globe, ChevronDown, Image, CreditCard, Gift, Landmark, FileText, Plane, Link2, BarChart3
+  Users, Wifi, UserCog, Globe, ChevronDown, Image, CreditCard, Gift, Landmark, FileText, Plane, Link2, BarChart3, Send
 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -116,6 +116,15 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   { href: '/admin/sync', label: 'BC 同步', icon: RefreshCw },
+  {
+    href: '/admin/line-relay', label: 'LINE 通知轉發', icon: Send,
+    children: [
+      { href: '/admin/line-relay/api', label: 'API 規格說明' },
+      { href: '/admin/line-relay/flex-editor', label: 'Flex 內容編輯' },
+      { href: '/admin/line-relay/settings', label: '參數設定' },
+      { href: '/admin/line-relay/logs', label: '收發紀錄' },
+    ],
+  },
   {
     href: '/admin/logs', label: 'Log', icon: RefreshCw,
     children: [
